@@ -13,7 +13,8 @@
     ['overview','Dataset','Inspect the benchmark dataset for its components, domains and declared dependencies.','dataset workbook inventory coverage totals data'],
     ['evaluation','Evaluation','Open Evaluation for the benchmark evaluation view.','evaluation benchmark evaluate comparison'],
     ['login','Log in','Sign in to open your repository workspace.','login signin log sign account'],
-    ['reset','Reset password','Use the site’s password reset form. Enter your email there.','forgot reset password recovery']
+    ['reset','Reset password','Use the site’s password reset form. Enter your email there.','forgot reset password recovery'],
+    ['signup','Create account','Create your workspace with your name, email, and password.','signup sign up register create account new workspace']
   ]
   const host = document.createElement('blast-guide')
   const shadow = host.attachShadow({mode:'open'})
@@ -48,19 +49,23 @@
     const current=catalog.find(page=>page[0]===hash)
     return {pages:catalog,current}
   }
-  function say(text,links=[],user=false){
+  function say(text,links=[],user=false,anchor=null){
     const msg=document.createElement('div')
     msg.className='msg'+(user?' user':'');msg.textContent=text
     for(const [label,url] of links){const a=document.createElement('a');a.textContent=label+' →';a.href=url
       a.addEventListener('click',()=>opened(false))
       msg.append(a)}
-    log.append(msg);log.scrollTop=log.scrollHeight
+    if(anchor && anchor.parentNode===log)log.insertBefore(msg,anchor)
+    else log.append(msg)
+    log.scrollTop=log.scrollHeight
   }
   let previousQuestion=""
-  let generation=0
+  let screenGeneration=0
   async function ask(raw){
-    const q=raw.trim().toLowerCase();if(!q)return
-    const turn=++generation
+    const trimmed=raw.trim(), q=trimmed.toLowerCase();if(!q)return
+    const screen=screenGeneration
+    const priorQuestion=previousQuestion
+    previousQuestion=trimmed
     say(raw,[],true);input.value=''
     const c=context(), link=p=>[p[1],'#'+p[0]]
     if (/^(hi+|hey+|hello+|namaste|good (morning|afternoon|evening))[!. ]*$/i.test(q)) {
@@ -71,32 +76,32 @@
     pending.className='msg';pending.textContent='Snorlax is thinking…';log.append(pending);log.scrollTop=log.scrollHeight
     try {
       const response=await fetch('/api/guide/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({message:raw.trim(),page:c.current?.[0] || 'home',previous_question:previousQuestion}),signal:AbortSignal.timeout(15000)})
+        body:JSON.stringify({message:trimmed,page:c.current?.[0] || 'home',previous_question:priorQuestion}),signal:AbortSignal.timeout(15000)})
       if(!response.ok) throw new Error('Guide unavailable')
       const {answer}=await response.json()
       if(typeof answer!=='string' || !answer.trim()) throw new Error('Empty reply')
-      if(turn!==generation)return
-      previousQuestion=raw.trim()
+      if(screen!==screenGeneration)return
       const links=c.pages.filter(p=>answer.toLowerCase().includes(p[1].toLowerCase())).slice(0,2).map(link)
-      say(answer,links);return
+      say(answer,links,false,pending);return
     } catch {
-      if(turn!==generation)return
-      say("I can’t reach Gemini right now. I can still help you find your way around.")
+      if(screen!==screenGeneration)return
+      say("I can’t reach Gemini right now. I can still help you find your way around.",[],false,pending)
     } finally {pending.remove()}
-    if(/password|reset/.test(q)){say(catalog[10][2],[link(catalog[10])]);return}
+    if(screen!==screenGeneration)return
+    if(/password|reset/.test(q)){say(catalog[10][2],[link(catalog[10])],false,pending);return}
     if(/what.*(happen|going|here)|current (screen|page|status)|where am i|kya ho raha/.test(q)){
-      say((c.current?'You’re on '+c.current[1]+'. '+c.current[2]: 'The repository workspace is for connected projects. The benchmark starts in Simulator.'),c.current?[]:[link(catalog[1])]);return
+      say((c.current?'You’re on '+c.current[1]+'. '+c.current[2]: 'The repository workspace is for connected projects. The benchmark starts in Simulator.'),c.current?[]:[link(catalog[1])],false,pending);return
     }
     if(/\b(admin|permissions?|approve|approval|manage users)\b/.test(q)){
-      say('I can guide you to repository management. The published navigation lists no separate admin or approvals page. For account permissions, contact your workspace owner.',[link(catalog[0])]);return
+      say('I can guide you to repository management. The published navigation lists no separate admin or approvals page. For account permissions, contact your workspace owner.',[link(catalog[0])],false,pending);return
     }
     if(/where.*start|getting started|first step|how.*use/.test(q)){
-      const p=catalog[1];say(p[2],[link(p)]);return
+      const p=catalog[1];say(p[2],[link(p)],false,pending);return
     }
     const tokens=q.replace(/[^a-z0-9 -]/g,' ').split(/\s+/).filter(t=>t.length>1)
     const scores=c.pages.map(p=>({p,score:tokens.reduce((n,t)=>n+(p[1].toLowerCase().split(' ').includes(t)?3:p[3].split(' ').includes(t)?1:0),0)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score)
-    if(scores.length){const best=scores[0];say(best.p[2],scores.filter(x=>x.score===best.score).slice(0,2).map(x=>link(x.p)));return}
-    say('Which task are you trying to do? Here are the places I can guide you to.',c.pages.slice(0,9).map(link))
+    if(scores.length){const best=scores[0];say(best.p[2],scores.filter(x=>x.score===best.score).slice(0,2).map(x=>link(x.p)),false,pending);return}
+    say('Which task are you trying to do? Here are the places I can guide you to.',c.pages.slice(0,9).map(link),false,pending)
   }
   function refresh(){
     const c=context();get('.where').textContent='Website guide · '+(c.current?.[1]||'BlastRadius')
@@ -116,8 +121,10 @@
     const y=clamp(position?.y ?? top+height-size-18,top+margin,top+height-size-margin)
     Object.assign(host.style,{left:x+'px',top:y+'px',right:'auto',bottom:'auto'})
     if(panel.hidden)return
+    const panelWidth=Math.max(1,Math.min(404,width-2*margin))
+    panel.style.width=panelWidth+'px'
     const above=y-top-margin*2, below=top+height-y-size-margin*2
-    const beside=Math.max(x-left,left+width-x-size)>=Math.min(404,width-16)+margin*2
+    const beside=Math.max(x-left,left+width-x-size)>=panelWidth+margin*2
     panel.style.maxHeight=Math.max(60,beside?height-2*margin:Math.max(above,below))+'px'
     const w=panel.offsetWidth,h=panel.offsetHeight
     const px=beside?(x-left>=w+margin*2?x-w-margin:x+size+margin):x+size-w
@@ -162,6 +169,6 @@
   get('.close').onclick=()=>opened(false)
   get('form').onsubmit=e=>{e.preventDefault();ask(input.value)}
   shadow.addEventListener('keydown',e=>{if(e.key==='Escape')opened(false)})
-  window.addEventListener('hashchange',()=>{generation++;previousQuestion='';log.replaceChildren();say('What would you like to find on this screen?');refresh()})
+  window.addEventListener('hashchange',()=>{screenGeneration++;previousQuestion='';log.replaceChildren();say('What would you like to find on this screen?');refresh()})
   document.body.append(host);layout();say('Hey, I’m Snorlax! What are you trying to do today?');refresh()
 })()
