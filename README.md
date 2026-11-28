@@ -62,7 +62,7 @@ FastAPI, Pydantic, NetworkX, Python's `heapq`, and openpyxl implement workbook i
 
 The released run completed all 36 cases and repeated all 36 deterministically. An independent exhaustive solver checks fixture graphs. The workbook supplies no answer key, so the practice run provides no accuracy estimate. See the evaluation report for test counts, timing and representative cases.
 
-Risk reflects declared or sandboxed relationships and can change if the source is incomplete. Telemetry is historical context. The prototype is a trusted local workspace with no authentication or durable result storage. Active imports and cached results last until backend restart. Future work includes evidence freshness, topology version history, access control for shared deployments and a larger topology performance envelope.
+Risk reflects declared or sandboxed relationships and can change if the source is incomplete. Telemetry is historical context. The repository workspace uses InsForge authentication and owner-scoped saved inspections. The participant benchmark remains public; recent simulation results are held in browser memory and a bounded backend cache, not durable report storage. Active imports and cached results last until backend restart. Future work includes evidence freshness, topology version history, access control for shared deployments and a larger topology performance envelope.
 
 ## Contributions and disclosure
 
@@ -78,3 +78,11 @@ Risk reflects declared or sandboxed relationships and can change if the source i
 - Include the local history, architecture, evaluation evidence, and tool disclosures.
 - Verify the eight-minute flow and the backup loopback demo before judging.
 - Confirm individual team contributions and use the organizer's submission route.
+
+## Additive frontend workspace
+
+The existing benchmark now also includes Engineering, Integrations, Changes, and Impact report views. Use Ctrl/Command K to find pages or loaded components. The sidebar can collapse on desktop, and the theme button switches between light and Emerald Obsidian dark mode. Expand a graph for inspection, toggle its minimap, or select an edge to read its declaration.
+
+Run a simulation, open Impact report, inspect owner actions and evidence, then compare mitigation graphs. Up to 20 recent responses remain available during the browser session; reload and account changes clear them. CSV/JSON exports use the backend's recent-result cache and may expire. Print creates a browser-printable report; it does not save an approval.
+
+See [feature/API comparison](docs/FRONTEND_FEATURE_MATRIX.md) for exact supported contracts and missing backend capabilities, and [design and interaction notes](docs/design/WORKSPACE_ADDITIONS.md) for editable frontend modules. Engineering, integration and review views do not grant organization roles. Approvals, invitations, notifications and business-operation mapping still require backend support.
