@@ -194,7 +194,7 @@ See the [architecture](docs/ARCHITECTURE.md), [algorithm](docs/ALGORITHM.md), [A
 
 **Project contributors:** Abhigyan Singh, Eshanth Arjun, Bhanu Agarwal, Kunal, and Sainiki.
 
-OpenAI Codex assisted with implementation and documentation; ImageGen produced interface references. The participant workbook and Rules sheet define the benchmark. Benchmark and repository data are not sent to an LLM.
+OpenAI Codex assisted with implementation and documentation; ImageGen produced interface references. The participant workbook and Rules sheet define the benchmark. The deterministic simulation engine does not use an LLM. When a user sends a Snorlax chat question, the message and selected workbook/simulation context are sent to Gemini; private repository code is not included.
 
 ### Snorlax assistant
 

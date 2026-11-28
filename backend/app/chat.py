@@ -1,4 +1,4 @@
-"""Read-only, workbook-grounded Gemini assistant. Credentials never leave the server."""
+"""Read-only, workbook-grounded Gemini assistant. Credentials are never sent to the browser."""
 from collections import deque
 import json
 from os import getenv
