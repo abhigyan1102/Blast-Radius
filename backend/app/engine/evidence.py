@@ -20,7 +20,7 @@ def path_evidence(edges, dataset):
 def recommendation(component, scenario, risk, direct, reachable_count, steps):
     if risk == Risk.UNCERTAIN:
         uncertain = ", ".join(step.edge.edge_id for step in steps if step.risk == Risk.UNCERTAIN)
-        title, reason = "Verify dependency before sign-off", f"Confirm strength and provenance on {uncertain}."
+        title, reason = "Verify dependency before sign-off", f"Confirm the contract, strength and provenance on {uncertain}."
     elif not steps or direct:
         title, reason = CHECKS[scenario.change_type]
     else:

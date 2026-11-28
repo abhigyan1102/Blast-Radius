@@ -37,6 +37,14 @@ CATEGORIES = {
     "status": ("OK", "Timeout", "Retry"),
 }
 STRICT_CATEGORIES = {"change_type", "urgency"}
+OFFICIAL_RULES = {
+    "R1": "Dependency direction: consumer relies on provider; impact traverses provider to consumer.",
+    "R2": "Unavailable affects all first-hop contract types. Incompatible affects matching type only (API, Data, Event, Auth).",
+    "R3": "After first hop, all downstream contract types may be exposed.",
+    "R4": "Hard confirmed/observed = High; Unknown or Inferred = Uncertain; Soft confirmed/observed = Degraded.",
+    "R5": "Path risk is weakest link; strongest path wins; root High. Cycles must terminate.",
+    "R6": "Outputs are simulated risk exposure, not real outage predictions.",
+}
 LIMITS = {"Components": 500, "Dependencies": 2500, "Telemetry": 12000, "Changes": 100, "Rules": 20}
 
 
@@ -103,8 +111,9 @@ def parse_workbook(raw: bytes, source_name: str) -> Dataset:
 
     if not records["Components"]:
         raise DatasetError("Components must contain at least one record")
-    if {rule.rule for rule in records["Rules"]} != {f"R{x}" for x in range(1, 7)}:
-        raise DatasetError("Rules must identify R1 through R6")
+    supplied_rules = {row.rule: " ".join(row.description.split()).casefold() for row in records["Rules"]}
+    if supplied_rules != {key: value.casefold() for key, value in OFFICIAL_RULES.items()}:
+        raise DatasetError("Rules must match the participant specification for R1 through R6")
     ids = {row.component_id for row in records["Components"]}
     for name, columns in {"Dependencies": ("consumer_id", "provider_id"),
                           "Telemetry": ("consumer_id", "provider_id"), "Changes": ("component_id",)}.items():
@@ -122,7 +131,7 @@ def parse_workbook(raw: bytes, source_name: str) -> Dataset:
         graph, observations, records["Changes"], records["Rules"],
         MappingProxyType(aggregate(graph.dependencies, observations)),
         sha256(raw).hexdigest(), source_name, raw,
-        tuple(f"{count} unrecognized {field} values; original text retained" for field, count in sorted(warnings.items())),
+        tuple(f"{count} unrecognized or blank {field} values; original workbook retained" for field, count in sorted(warnings.items())),
     )
 
 

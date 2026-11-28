@@ -292,3 +292,18 @@ class ComponentDetails(Record):
 class ImportResult(Record):
     activated: bool
     dataset: DatasetSummary
+
+
+class Workspace(Record):
+    can_activate_workbook: bool
+    topology: Topology
+    summary: DatasetSummary
+    practices: tuple[PracticeChange, ...]
+
+
+class MitigationRank(Record):
+    variant_id: str
+    dataset_version: str
+    summary: SimulationSummary
+    assumptions: tuple[str, ...]
+    ranking_key: tuple[int, int, int, int]

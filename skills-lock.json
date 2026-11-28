@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "skills": {
+    "image-to-code": {
+      "source": "Leonxlnx/imagegen-skills",
+      "commit": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
+      "sourceType": "github",
+      "skillPath": "skills/image-to-code/SKILL.md",
+      "computedHash": "95eb38f750f046fafe47f4c053f2a075ed07f2ae1925774a6f435c81f503fba8"
+    },
+    "insforge": {
+      "source": "InsForge/insforge-skills",
+      "commit": "83cc02fb576c2936253aea4b85fe597dda49ea63",
+      "sourceType": "github",
+      "skillPath": "skills/insforge/SKILL.md",
+      "computedHash": "27dd11c6923573d9e198799f57fba1b6105e5b06d9f1b04b58eacd6d57f90a5c"
+    },
+    "insforge-cli": {
+      "source": "InsForge/insforge-skills",
+      "commit": "83cc02fb576c2936253aea4b85fe597dda49ea63",
+      "sourceType": "github",
+      "skillPath": "skills/insforge-cli/SKILL.md",
+      "computedHash": "4b5f032df50c70981c2cfde9c400deb4460957bbc0f2cd072684d931fa36236f"
+    }
+  }
+}

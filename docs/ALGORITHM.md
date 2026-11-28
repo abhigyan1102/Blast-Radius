@@ -5,7 +5,7 @@
 | R1 | Store every declared consumer-to-provider edge by its identifier. Traverse the reverse relationship, provider → consumer. |
 | R2 | At the root, Unavailable selects all contracts. API, Schema, Event, and Auth incompatible select API, Data, Event, and Auth respectively. Unsupported inputs fail validation. |
 | R3 | Downstream traversal may use all contract types. |
-| R4 | Hard with Confirmed or Observed evidence is High. Soft with either is Degraded. Unknown strength, Inferred provenance and unrecognized classifications are Uncertain. |
+| R4 | Hard with Confirmed or Observed evidence is High. Soft with either is Degraded. Unknown strength, Inferred provenance and unrecognized edge classifications are Uncertain. An unrecognized contract is eligible only under an Unavailable first hop or during later hops, and its edge risk is Uncertain. |
 | R5 | Root is High. A path takes the minimum edge risk. A component takes the maximum path risk. |
 | R6 | Results describe exposure under the modeled assumptions. |
 

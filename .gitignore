@@ -3,8 +3,13 @@ __pycache__/
 .pytest_cache/
 *.py[cod]
 .env*
-frontend/node_modules/
+node_modules/
 frontend/dist/
 frontend/test-results/
 frontend/playwright-report/
 .DS_Store
+
+# Local InsForge CLI configuration and installed skills
+.insforge/
+.agents/skills/insforge/
+.agents/skills/insforge-cli/

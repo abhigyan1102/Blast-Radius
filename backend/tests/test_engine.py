@@ -104,6 +104,12 @@ def test_parallel_edges_keep_distinct_provenance(source):
     assert {x.edge_id for x in result.affected_edges} == {"bad", "good"}
 
 
+def test_unrecognized_contract_is_uncertain(source):
+    edges = [edge("1", "A", "B", contract="Other")]
+    assert pairs(run(source, edges)) == {"A": "High", "B": "Uncertain"}
+    assert pairs(run(source, edges, "API incompatible")) == {"A": "High"}
+
+
 def test_isolated_unknown_and_unsupported(source):
     result = run(source, [])
     assert pairs(result) == {"A": "High"}
@@ -125,6 +131,7 @@ def test_invalid_workbooks(source):
         ("duplicate component_id", lambda book: setattr(book["Components"]["A3"], "value", book["Components"]["A2"].value)),
         ("missing columns", lambda book: setattr(book["Telemetry"]["A1"], "value", "other_header")),
         ("Missing sheets", lambda book: book.remove(book["Rules"])),
+        ("Rules must match", lambda book: setattr(book["Rules"]["B2"], "value", "Changed rule")),
     ]
     for expected, mutate in mutations:
         book = load_workbook(BytesIO(source.source_bytes))
@@ -180,3 +187,12 @@ def test_reference_on_seeded_small_graphs(source):
         actual = {x.component_id: (x.risk.value, x.minimum_hop_distance, x.is_direct, x.is_indirect)
                   for x in result.affected_components}
         assert actual == reference(edges, "A", contract)
+
+
+def test_equal_risk_paths_explain_deterministically(source):
+    edges = [edge("z", "A", "B"), edge("y", "A", "C"), edge("x", "B", "D"), edge("w", "C", "D")]
+    first, reversed_input = run(source, edges), run(source, reversed(edges))
+    assert first.model_dump(exclude={"execution_time_ms"}) == reversed_input.model_dump(exclude={"execution_time_ms"})
+    target = next(x for x in first.affected_components if x.component_id == "D")
+    assert target.strongest_path == ("A", "B", "D")
+    assert target.strongest_path_edge_ids == ("z", "x")

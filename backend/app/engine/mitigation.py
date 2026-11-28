@@ -7,8 +7,8 @@ from .risk import SCORES
 
 
 def compare(original, variant, changes=(), assumptions=()):
-    baseline = {item.component_id: item for item in original.affected_components}
-    sandbox = {item.component_id: item for item in variant.affected_components}
+    baseline = {item.component_id: item for item in original.affected_components if not item.is_root}
+    sandbox = {item.component_id: item for item in variant.affected_components if not item.is_root}
     deltas = []
     for node in sorted(baseline.keys() | sandbox.keys()):
         before = baseline[node].risk if node in baseline else Risk.UNEXPOSED

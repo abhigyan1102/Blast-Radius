@@ -19,7 +19,7 @@ SCENARIO = {"component_id": "S006", "change_type": "Unavailable"}
 
 
 def test_dataset_api(client):
-    for path in ("health", "dataset/summary", "topology", "components", "dependencies", "changes", "cycles", "telemetry"):
+    for path in ("health", "dataset/summary", "topology", "components", "dependencies", "changes", "cycles", "telemetry", "workspace"):
         response = client.get(f"/api/{path}")
         assert response.status_code == 200
         assert response.headers["cache-control"] == "no-store"
@@ -33,6 +33,10 @@ def test_dataset_api(client):
     assert sum(pair["observation_count"] for pair in telemetry) == 600
     assert sum(pair["observation_count"] == 0 for pair in telemetry) == 2
     assert len(client.get("/api/telemetry", params={"consumer_id": "missing"}).json()) == 0
+    assert client.get("/api/telemetry", params={"dataset_version": "old"}).status_code == 409
+    workspace = client.get("/api/workspace").json()
+    assert workspace["topology"]["dataset_version"] == workspace["summary"]["dataset_version"]
+    assert len(workspace["practices"]) == 36
     assert client.get("/api/openapi.json").json()["paths"]["/api/simulations"]
 
 
@@ -135,3 +139,19 @@ def test_dataset_import_is_atomic_and_validate_only(client):
     invalid = client.post("/api/dataset/import?activate=true", content=b"invalid", headers=headers)
     assert invalid.status_code == 422
     assert client.get("/api/dataset/summary").json() == activated.json()["dataset"]
+
+
+def test_hosted_workbook_cannot_replace_participant_dataset(client, monkeypatch):
+    from backend.app import main
+
+    monkeypatch.setattr(main, "CLOUD_MODE", True)
+    dataset = read_workbook()
+    response = client.post(
+        "/api/dataset/import?activate=true",
+        content=dataset.source_bytes,
+        headers={"Content-Type": XLSX_TYPE},
+    )
+    assert response.status_code == 403
+    workspace = client.get("/api/workspace").json()
+    assert workspace["can_activate_workbook"] is False
+    assert workspace["summary"]["dataset_version"] == dataset.version

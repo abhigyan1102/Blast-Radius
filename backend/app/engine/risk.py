@@ -12,6 +12,6 @@ BY_SCORE = {score: risk for risk, score in SCORES.items()}
 
 
 def edge_risk(edge: Dependency) -> Risk:
-    if edge.evidence not in ("Confirmed", "Observed"):
+    if edge.contract_type not in ("API", "Data", "Event", "Auth") or edge.evidence not in ("Confirmed", "Observed"):
         return Risk.UNCERTAIN
     return {"Hard": Risk.HIGH, "Soft": Risk.DEGRADED}.get(edge.strength, Risk.UNCERTAIN)

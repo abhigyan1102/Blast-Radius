@@ -21,3 +21,20 @@
 - Full Python suite: 30 passed. TestClient verified typed errors, CORS, body limits, unseen scenarios, exports, batch results, and snapshot immutability. The installed Starlette version reports a TestClient transport deprecation warning.
 - CH013 sandbox isolation of L008 reduces downstream exposure from 22 to 3 and Tier 0 downstream exposure from 6 to 0, assuming the relationship can be isolated. Softening confirmed hard edge L013 removes one High exposure.
 - Installed frontend dependencies and created the lockfile. Generated six independent frontend references and a standalone hero illustration. Next: integrate the six frontend views and verify in a browser.
+
+## Incremental publication handoff · 28 November 2026
+
+- The user requested small, working GitHub milestones across chats. Published the CLI benchmark core in `blastradius/` on `bhanu-agrawal/InnoVedam:codex/blastradius-core`, based on the repository's existing main. The target already has a RippleGuard proposal, so the BlastRadius milestone uses its own directory.
+- Published commits: `857a497` adds the workbook loader, deterministic engine, CLI and tests. `282d5fe` upgrades the Python setup. Verified remote HEAD `282d5fe337b2503f51d2da33ca5090fec9a62b69`.
+- A clean environment passed all 25 core tests, verified practice CH013 and an arbitrary valid input, and reported no known vulnerabilities in the installed Python dependencies. The 36 released practice cases ran deterministically. The workbook has no answer key.
+- The larger FastAPI and six-view React implementation remains available in this local workspace. The local app passed 32 Python tests, lint, TypeScript and the production bundle build. Five Chrome smoke tests passed before the final wording and comparison-scope edits. The development servers were stopped after verification.
+- Next publication milestone: take only the minimal simulation API and endpoint tests from this workspace into the GitHub project under `blastradius/`. Hold the UI and remaining views for subsequent milestones.
+
+## InsForge backend milestone · 28 November 2026
+
+- Authenticated the InsForge CLI and linked the workspace to Blast Radius, project `f1c9b5c3-14a5-40e9-9d7e-8d90f20a044a`. The CLI is pinned locally and the official InsForge and InsForge CLI skills are installed for this Codex project. The project connection file is Git-ignored.
+- Deployed the Python FastAPI runtime and synthetic participant workbook as `blastradius-api` on default-size InsForge Custom Compute, with scale-to-zero. The image contains no InsForge keys. The deployment keeps the shared participant dataset fixed and exposes validation separately.
+- Verified the hosted health and workspace endpoints, exact CH013 result parity excluding elapsed time, CSV download, and all 36 deterministic practice simulations. The dataset replacement endpoint returned 403 in hosted mode.
+- Connected the frontend via `make dev-insforge` and a Git-ignored HTTPS origin setting. All five Chrome smoke tests passed against the hosted API. All 33 Python tests, frontend lint, type checking and build passed locally.
+- The pinned CLI is development-only. npm reports inherited advisories in the current vendor CLI dependency tree. The deployed image uses only Python runtime dependencies.
+- Setup and deployment commands are recorded in `docs/INSFORGE.md`. The GitHub publication remains at the earlier core milestone.

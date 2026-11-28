@@ -2,6 +2,7 @@ from collections import OrderedDict
 from contextlib import asynccontextmanager
 import json
 import logging
+from os import getenv
 from pathlib import Path
 from threading import RLock
 from time import perf_counter_ns
@@ -15,20 +16,22 @@ from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
+from .platform_proxy import router as platform_router
 from .data import DatasetError, MAX_WORKBOOK_BYTES, read_workbook, parse_workbook
 from .engine.mitigation import compare, mitigate
 from .engine.propagation import ScenarioError, simulate
 from .evaluation import benchmark, export_simulation_csv
 from .models import (
     BatchRequest, BatchResult, Component, ComponentDetails, ComparisonResult, DatasetSummary, Dependency,
-    ImportResult, MitigationRequest, PracticeChange, RankedMitigations, Scenario, ScenarioComparison,
-    SimulationResult, TelemetryPair, Topology,
+    ImportResult, MitigationRank, MitigationRequest, PracticeChange, RankedMitigations, Scenario, ScenarioComparison,
+    SimulationResult, TelemetryPair, Topology, Workspace,
 )
 
 log = logging.getLogger("uvicorn.error")
 CACHE_LIMIT = 24
 JSON_LIMIT = 128 * 1024
 XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+CLOUD_MODE = getenv("BLASTRADIUS_CLOUD") == "1"
 
 
 class State:
@@ -62,9 +65,6 @@ async def lifespan(app):
 
 app = FastAPI(title="BlastRadius", version="1.0.0", lifespan=lifespan, docs_url="/api/docs",
               openapi_url="/api/openapi.json", redoc_url=None)
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
-app.add_middleware(CORSMiddleware, allow_origins=["http://127.0.0.1:5173", "http://localhost:5173"],
-                   allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 
 
 class LimitBody:
@@ -111,6 +111,13 @@ class LimitBody:
 
 
 app.add_middleware(LimitBody)
+app.add_middleware(CORSMiddleware, allow_origins=["http://127.0.0.1:5173", "http://localhost:5173"],
+                   allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+trusted_hosts = ["localhost", "127.0.0.1"]
+fly_app = getenv("FLY_APP_NAME")
+if CLOUD_MODE and fly_app:
+    trusted_hosts.append(f"{fly_app}.fly.dev")
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=trusted_hosts)
 
 
 @app.middleware("http")
@@ -175,10 +182,20 @@ def dependencies(request: Request) -> tuple[Dependency, ...]:
 
 @app.get("/api/topology")
 def topology(request: Request) -> Topology:
-    data = store(request).dataset
+    return topology_for(store(request).dataset)
+
+
+def topology_for(data):
     graph = data.graph
     return Topology(components=tuple(graph.components.values()), dependencies=graph.dependencies,
                     cycles=graph.cycles, dataset_version=data.version)
+
+
+@app.get("/api/workspace")
+def workspace(request: Request) -> Workspace:
+    data = store(request).dataset
+    return Workspace(can_activate_workbook=not CLOUD_MODE, topology=topology_for(data),
+                     summary=data.summary(), practices=data.changes)
 
 
 @app.get("/api/changes")
@@ -193,8 +210,12 @@ def cycles(request: Request) -> tuple[tuple[str, ...], ...]:
 
 @app.get("/api/telemetry")
 def telemetry(request: Request, consumer_id: str | None = Query(default=None, max_length=100),
-              provider_id: str | None = Query(default=None, max_length=100)) -> tuple[TelemetryPair, ...]:
-    lookup = store(request).dataset.telemetry
+              provider_id: str | None = Query(default=None, max_length=100),
+              dataset_version: str | None = Query(default=None, max_length=64)) -> tuple[TelemetryPair, ...]:
+    data = store(request).dataset
+    if dataset_version is not None and dataset_version != data.version:
+        raise HTTPException(409, "The active workbook changed. Reload the workspace to view its telemetry.")
+    lookup = data.telemetry
     return tuple(value for (consumer, provider), value in lookup.items()
                  if (consumer_id is None or consumer_id == consumer) and (provider_id is None or provider_id == provider))
 
@@ -225,11 +246,16 @@ def mitigation(request: Request, input: MitigationRequest) -> ComparisonResult:
 
 
 @app.post("/api/simulations/mitigate/rank")
-def rank_mitigations(request: Request, input: RankedMitigations) -> tuple[ComparisonResult, ...]:
+def rank_mitigations(request: Request, input: RankedMitigations) -> tuple[MitigationRank, ...]:
     data = store(request).dataset
     original = simulate(data, input.scenario)
-    results = [mitigate(data, input.scenario, (edit,), original=original) for edit in input.options]
-    return tuple(sorted(results, key=lambda result: result.ranking_key))
+    options = []
+    for edit in input.options:
+        option = mitigate(data, input.scenario, (edit,), original=original)
+        options.append(MitigationRank(variant_id=option.variant.simulation_id, dataset_version=data.version,
+                                      summary=option.variant.summary,
+                                      assumptions=option.assumptions, ranking_key=option.ranking_key))
+    return tuple(sorted(options, key=lambda result: result.ranking_key))
 
 
 @app.post("/api/simulations/batch")
@@ -251,12 +277,19 @@ def export_simulation(request: Request, simulation_id: str, format: Literal["csv
                     headers={"Content-Disposition": f'attachment; filename="blastradius-{result.simulation_id}.{format}"'})
 
 
-@app.post("/api/topology/validate")
-@app.post("/api/dataset/import")
+WORKBOOK_BODY = {"requestBody": {"required": True, "content": {XLSX_TYPE: {
+    "schema": {"type": "string", "format": "binary"}
+}}}}
+
+
+@app.post("/api/topology/validate", openapi_extra=WORKBOOK_BODY)
+@app.post("/api/dataset/import", openapi_extra=WORKBOOK_BODY)
 async def validate_import(request: Request, activate: bool = False,
                           filename: str = Query(default="import.xlsx", max_length=120)) -> ImportResult:
     if activate and request.url.path != "/api/dataset/import":
         raise HTTPException(400, "Use the dataset import route to activate a validated workbook")
+    if activate and CLOUD_MODE:
+        raise HTTPException(403, "The hosted demo uses the fixed participant dataset")
     content = await request.body()
     dataset = await run_in_threadpool(parse_workbook, content, Path(filename).name)
     if activate:
@@ -264,6 +297,9 @@ async def validate_import(request: Request, activate: bool = False,
         with state.lock:
             state.dataset = dataset
     return ImportResult(activated=activate, dataset=dataset.summary())
+
+
+app.include_router(platform_router)
 
 
 frontend_build = Path(__file__).resolve().parents[2] / "frontend" / "dist"
