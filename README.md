@@ -195,3 +195,7 @@ See the [architecture](docs/ARCHITECTURE.md), [algorithm](docs/ALGORITHM.md), [A
 **Project contributors:** Abhigyan Singh, Eshanth Arjun, Bhanu Agarwal, Kunal, and Sainiki.
 
 OpenAI Codex assisted with implementation and documentation; ImageGen produced interface references. The participant workbook and Rules sheet define the benchmark. Benchmark and repository data are not sent to an LLM.
+
+### Snorlax assistant
+
+Open the floating Snorlax to ask about BlastRadius, the workbook, or your current simulation. Drag it anywhere with mouse/touch, or move it with arrow keys. [Chatbot setup and API details](docs/CHATBOT.md) explain server-side Gemini configuration.
