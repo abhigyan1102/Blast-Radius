@@ -108,3 +108,10 @@
 - Verified live localhost provider starts: GitHub and Google authorization pages are reached through the existing InsForge configuration. No real account consent/session was completed; successful exchanges in regression tests are mocked. GitHub Shared Keys callback was confirmed as `https://api.insforge.dev/auth/v1/shared/callback`.
 - Added brief route fades to auth, dashboard and benchmark pages, softened the homepage entrance, and retained simulator state and existing GSAP result animations. Reduced-motion preferences disable entrances and smooth anchor scrolling.
 - The release uses the existing InsForge Shared Keys setup and the hosted `/#login` return URL. The frontend and same-origin auth gateway ship together on InsForge Compute.
+
+### Snorlax navigation guide
+
+- Added an 88 px draggable Snorlax guide with pointer and keyboard positioning. It answers navigation questions locally and links to the site's existing screens.
+- Frontend production build (including TypeScript) and ESLint passed. OpenAI Codex assisted with implementation and validation.
+
+- Added friendly greetings and server-side Gemini navigation replies with local fallback. OpenAI Codex assisted. Validation passed for 39 backend tests, including a mocked Gemini response, plus frontend lint and production build. A live provider check requires a replacement server secret.
