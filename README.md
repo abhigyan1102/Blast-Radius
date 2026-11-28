@@ -171,9 +171,10 @@ Open the UI at [127.0.0.1:5173](http://127.0.0.1:5173). The API runs at [127.0.0
 | --- | --- |
 | `make setup` · `make dev` | Install dependencies · start app |
 | `make test` · `make build` | Run tests/checks · build frontend |
-| `make evaluate` · `make smoke` | Benchmark · browser tests (start app first) |
+| `make evaluate` | Run the benchmark; no browser required |
+| `make smoke` | Playwright tests; requires Google Chrome by default |
 
-To serve the built app and API from port 8000, run `make build`, then `make api`.
+Start the app before `make smoke`. Set `BLASTRADIUS_BROWSER` to use another installed Chromium channel. To serve the built app and API from port 8000, run `make build`, then `make api`.
 
 ## API example
 
