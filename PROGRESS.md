@@ -79,3 +79,7 @@
 - InsForge frontend hosting rejected the source upload. Deployed the verified Vite bundle and FastAPI app together on the existing `blastradius-api` InsForge Custom Compute service. The [public app](https://blastradius-api-f1c9b5c3-14a5-40e9-9d7e-8d90f20a044a.fly.dev) serves the benchmark and proxies auth and repository requests on the same origin.
 - Added the production login and reset callbacks to the InsForge allowlist. Updated the proxy to validate the public HTTPS origin behind TLS termination. Recorded the deployment procedure in `docs/INSFORGE.md`.
 - Passed 35 Python tests, frontend lint and production build, and 19 Chrome smoke tests against the public app. Verified the live benchmark and auth config endpoints, plus 401 responses for invalid login and anonymous repository inspection. Signed-in browser flows used mocked sessions.
+
+## GitHub README refresh · 28 November 2026
+
+- Reorganized the README around the live demo, local setup, and engineering references. Added Mermaid deployment, simulation, and workbook diagrams, plus API and repository storage schemas. Rendered all three diagrams in Chrome and verified the documented CH013 baseline and L008 mitigation against the live API.
