@@ -1,4 +1,4 @@
-# BlastRadius
+<h1 align="center">BlastRadius</h1>
 
 **See what a change could affect before you ship it.**
 
