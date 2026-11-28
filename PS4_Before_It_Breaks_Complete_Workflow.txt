@@ -1,0 +1,403 @@
+INNOVEDAM HACKATHON — DECEMBER 2026
+PS4: BEFORE IT BREAKS
+Project: RippleGuard — Universal Change Impact Intelligence
+Tagline: Know what breaks before it breaks.
+================================================================
+
+1. PROBLEM STATEMENT AND OBJECTIVE
+
+Design and develop a system that enables organizations to understand,
+evaluate and anticipate the downstream consequences of changes within
+interconnected digital ecosystems. Discover or represent dependencies,
+identify potentially affected operations and evaluate risks before
+implementation. Account for incomplete dependency information, evolving
+architectures, indirect relationships and uncertainty.
+
+RippleGuard creates an evolving digital map of an organization's technology
+ecosystem and analyzes proposed changes before implementation, merging or
+deployment. GitHub is one integration, not the entire product.
+
+2. COMPLETE END-TO-END FLOW
+
+Organization admin creates workspace and configures permissions
+    |
+    v
+Connect systems / upload technical artifacts / register dependencies
+    |
+    v
+Collect and normalize source data using integration adapters
+    |
+    v
+Extract components, contracts, relationships and supporting evidence
+    |
+    v
+Resolve component identities and build versioned dependency graph
+    |
+    v
+Receive proposed change (PR, migration, plan, config, manual simulation)
+    |
+    v
+Normalize change and create temporary proposed-state graph
+    |
+    v
+Compare current and proposed states; identify changed components
+    |
+    v
+Traverse downstream dependencies (direct and indirect impacts)
+    |
+    v
+Evaluate compatibility, alternative paths and propagation conditions
+    |
+    v
+Map technical impacts to business operations and responsible owners
+    |
+    v
+Assess severity, evidence confidence and unknown dependencies
+    |
+    v
+Recommend tests, mitigation, rollout sequence and rollback options
+    |
+    v
+Generate evidence-backed report, dashboard and relevant notifications
+    |
+    v
+Human reviews / revises change / runs required checks
+    |
+    +-- Unresolved risk --> Revise proposal and reanalyze
+    |
+    +-- Approved --> Implement through existing deployment process
+                         |
+                         v
+                    Observe actual results
+                         |
+                         v
+                    Refresh graph and record outcomes
+
+3. INTEGRATION LAYER
+
+The following is the proposed integration catalog. Not all connectors are
+required for the hackathon MVP.
+
+A. Source code: GitHub, GitLab, Bitbucket, Azure DevOps, local repositories,
+   uploaded ZIP files. Extract imports, exports, functions, APIs, packages.
+B. Databases: PostgreSQL, MySQL, MongoDB, SQLite, Redis, Firebase,
+   Elasticsearch, Snowflake, BigQuery, Prisma. Extract schemas, fields,
+   views, indexes, foreign keys, queries and migration files where available.
+C. Cloud: AWS EC2, S3, Lambda, RDS, IAM; Azure; Google Cloud; Vercel;
+   Render; Cloudflare. Extract resource metadata and relationships.
+D. Infrastructure as code: Terraform JSON plans, Pulumi previews.
+E. APIs: REST, OpenAPI/Swagger, GraphQL, gRPC, Postman, WebSockets,
+   webhooks. Extract contracts and producer/consumer relationships.
+F. External services: Stripe, Razorpay, Twilio, SendGrid, Google Maps.
+   Discover configured integrations and evaluate known contract changes.
+G. Containers: Docker, Docker Compose, Kubernetes, Helm, Istio, Nginx,
+   container registries. Extract service names, ports, routes and images.
+H. CI/CD: GitHub Actions, Jenkins, GitLab CI, CircleCI, Argo CD,
+   Azure Pipelines. Extract build, test and deployment dependencies.
+I. Monitoring: OpenTelemetry, Prometheus, Grafana, Datadog, Sentry,
+   New Relic, ELK, CloudWatch. Discover observed communication and errors.
+J. Networking/security: DNS, firewalls, load balancers, TLS certificates,
+   API gateways, VPNs, IAM, OAuth/SSO, Keycloak, Auth0, Vault references.
+K. Messaging: Kafka, RabbitMQ, SQS, SNS, Redis Pub/Sub, Google Pub/Sub.
+   Extract topics, queues, producers, consumers and event schemas.
+L. Business applications: Salesforce, SAP, HubSpot, Zoho, Jira,
+   ServiceNow, n8n, Zapier, Make, Power BI, Tableau.
+M. Documentation: Notion, Confluence, Google Drive, README files,
+   architecture diagrams, CSV/JSON dependency uploads.
+
+Use read-only, least-privilege access where possible. Never ingest secret
+values unnecessarily. A connector can only discover what its authorized
+data and supported analysis methods expose.
+
+4. DATA INGESTION AND NORMALIZATION
+
+Each adapter collects available metadata, source artifacts and changes.
+Normalize these into common Node, Edge and Change objects so the core
+engine is independent of any provider.
+
+Adapter interface (conceptual):
+  connect(config)
+  discoverComponents()
+  discoverDependencies()
+  detectChanges()
+
+Node example:
+  id: prod/backend/POST-login
+  type: API_ENDPOINT
+  name: POST /login
+  environment: production
+  owner: Authentication Team
+  criticality: high
+  version: commit SHA or resource version
+
+Edge example:
+  source: web/Login.jsx
+  target: prod/backend/POST-login
+  relationship: CALLS_API
+  evidence: Login.jsx, line 24, commit SHA
+  confidence: confirmed static reference
+  lastObserved: timestamp
+
+Change example:
+  source: OpenAPI diff
+  operation: REMOVE_RESPONSE_FIELD
+  target: prod/backend/POST-login
+  field: token
+  replacement: accessToken
+  environment: production
+  status: proposed
+
+Use stable identities including organization, environment, repository or
+service namespace, and version. Resolve aliases and distinguish staging
+from production. Preserve the original evidence and its timestamp.
+
+5. DEPENDENCY DISCOVERY
+
+1) Static code analysis: AST parsing, imports, function calls, API calls,
+   database queries and schema references. Start with JavaScript/TypeScript.
+2) Configuration analysis: parse YAML, Docker Compose, Kubernetes and
+   Terraform plans; extract references, routes and resource connections.
+3) Metadata analysis: database catalogs, API contracts, package manifests,
+   cloud resource metadata and permission references.
+4) Runtime analysis: distributed traces and logs establish observed
+   service-to-service calls. Absence of observations does not prove absence
+   of a dependency.
+5) AI-assisted extraction: identify candidate relationships from documents
+   and diagrams, retaining source references and marking them unverified.
+6) Human verification: owners can confirm, correct or register missing
+   dependencies.
+
+6. UNIVERSAL DIGITAL DEPENDENCY GRAPH
+
+Nodes: repositories, files, functions, classes, packages, applications,
+services, API endpoints, request/response fields, tables, columns,
+collections, indexes, containers, servers, cloud resources, roles,
+permissions, DNS records, queues, topics, tests and business operations.
+
+Edges: IMPORTS, CALLS, CALLS_API, READS_FROM, WRITES_TO, HOSTED_ON,
+ROUTES_TO, AUTHENTICATES_WITH, REQUIRES_PERMISSION, PUBLISHES_TO,
+SUBSCRIBES_TO, DEPENDS_ON, SUPPORTS_OPERATION, TESTED_BY, OWNED_BY.
+
+Example downstream impact path:
+  PostgreSQL orders.total
+    -> Order Service
+    -> Order API
+    -> Checkout UI
+    -> Customer purchase operation
+  PostgreSQL orders.total
+    -> Analytics query
+    -> Revenue dashboard
+
+Store graph snapshots with commit/resource versions and evidence. If edges
+are stored consumer-to-provider, use reverse edges to trace downstream
+impact. Ownership and test links are used for recommendations rather than
+blindly treated as failure propagation edges.
+
+7. PROPOSED CHANGE INPUTS
+
+Automatic: PR/merge request events, proposed migrations, infrastructure
+plans, API contract comparisons, package updates and deployment previews.
+Manual: natural-language what-if requests, uploaded diffs or files, and
+visual graph modifications. External change notices can also be entered.
+
+Examples:
+  - Rename POST /login to POST /authenticate.
+  - Remove the email field from a user schema.
+  - Delete an S3 bucket or change a Docker service port.
+  - Remove a required IAM permission.
+  - Change a Kafka event field or retire an external API.
+  - Remove Redis or upgrade a shared SDK.
+
+For natural-language inputs, an LLM translates the request into a
+structured proposal. Resolve ambiguous targets before analysis. A
+simulation must never execute the proposed change in production.
+
+8. CHANGE DETECTION ENGINE
+
+Compare base and proposed versions using appropriate parsers, AST diffs,
+schema comparisons, API contract diffs and infrastructure plan analysis.
+Identify added, removed, renamed and modified components and properties.
+Build an isolated proposed graph; do not overwrite the current graph.
+
+Example: API response token renamed to accessToken. Identify consumers
+that still access token and whether the same proposal updates them.
+
+9. IMPACT PROPAGATION AND COMPATIBILITY ENGINE
+
+1) Locate changed nodes in the baseline and proposed graphs.
+2) Traverse reverse dependency edges with BFS/DFS; track visited nodes
+   to handle cycles and retain dependency paths and depth.
+3) Inspect relevant edge types and contracts to assess compatibility.
+4) Check whether consumers are updated, optional fields have defaults,
+   older package versions are pinned, or failover paths remain available.
+5) Propagate only plausible consequences, recording conditions and evidence.
+6) Group results by component, repository, service, environment and operation.
+
+BFS on an adjacency list: O(V + E) time, O(V) additional space, excluding
+stored paths and the graph itself. Reachability identifies candidates,
+not guaranteed failures. Behavior changes may require targeted tests.
+
+10. RISK AND UNCERTAINTY ENGINE
+
+Illustrative risk score (all inputs normalized to 0-100):
+  R = 0.35B + 0.25I + 0.20C + 0.10T + 0.10U
+  B = breaking-change severity
+  I = blast radius
+  C = component/business criticality
+  T = relevant test coverage gap
+  U = dependency uncertainty
+
+Proposed thresholds: low <40; medium 40-69.99; high >=70.
+These weights are an unvalidated heuristic, not failure probabilities.
+Keep evidence confidence separate from severity and explicitly report
+unknown coverage. Do not interpret missing evidence as safety.
+
+Impact classifications:
+  Confirmed incompatibility: concrete contract mismatch or failing check.
+  Likely impact: strong dependency evidence, behavior not yet verified.
+  Possible impact: indirect or inferred dependency with uncertainty.
+  Compatible within checked scope: no incompatibility in tested rules.
+  Unknown: insufficient evidence or inaccessible external consumers.
+
+11. BUSINESS IMPACT AND PREVENTION
+
+Map technical impacts to real operations: login, checkout, payroll,
+customer onboarding, notifications, inventory, reporting and backups.
+Use verified ownership to recommend reviewers and responsible teams.
+Estimate affected traffic or transaction volume only with reliable metrics.
+
+Recommend preventive actions:
+  - Preserve backward-compatible API or event contracts.
+  - Perform expand/migrate/contract database migrations.
+  - Update consumers before removing resources or permissions.
+  - Recommend targeted unit, integration and contract tests.
+  - Suggest dependency-aware rollout ordering and staged deployment.
+  - Verify backups, fallback paths and rollback feasibility.
+  - Escalate unresolved high-risk or unknown changes for human review.
+
+12. AI EXPLANATION AND OUTPUTS
+
+The LLM receives structured findings, paths and evidence, not unrestricted
+access to every system. It explains what changed, what might break, why,
+what is uncertain and how to mitigate risk. Treat repository text and
+external content as untrusted data; it must not override system rules.
+
+Outputs: interactive blast radius graph, detailed impact report, GitHub or
+GitLab comments/checks, CI/CD status, Slack/email alerts, reviewer
+recommendations, test suggestions and change history. Apply workspace
+permissions and avoid disclosing private cross-system evidence publicly.
+
+13. CONTINUOUS MONITORING AND FEEDBACK
+
+When a proposal is revised, automatically reanalyze the new version.
+After an approved change is implemented, ingest the new architecture
+snapshot and observed test/deployment outcomes. Remove obsolete edges,
+add new relationships and reevaluate affected pending proposals.
+
+Track architecture drift, historical graph versions, semantic conflicts
+between simultaneous proposed changes, and differences between staging
+and production. Keep reports tied to exact analyzed versions.
+
+14. EXAMPLE END-TO-END SCENARIOS
+
+A. OPEN-SOURCE PR: backend renames login response token to accessToken.
+   Detect old-field references in web and mobile repositories; map to
+   authentication and protected operations. Recommend compatibility alias
+   or coordinated consumer updates, then reanalyze the corrected PR.
+
+B. DATABASE MIGRATION: SQL drops orders.total. Find queries, order APIs
+   and BI reports referencing the column. Recommend replacement data,
+   consumer migration and reconciliation tests before removal.
+
+C. CLOUD CHANGE: Terraform proposes deleting an image bucket. Find image
+   service and backup references, then catalogue and recovery operations.
+   Recommend migration and verified backups. Flag unknown external users.
+
+D. CONTAINER CHANGE: Docker Compose removes Redis. Detect session/cache
+   service references. Evaluate fallback behavior and possible database
+   load increases. Recommend session migration and load tests.
+
+E. SECURITY CHANGE: proposed IAM policy revokes storage read access.
+   Identify affected service identities and report generation/downloads.
+   Evaluate other applicable permissions before concluding access fails.
+
+F. EVENT CHANGE: Kafka OrderCreated event removes orderId. Identify
+   inventory, email and analytics consumers that expect the field.
+   Recommend compatible schema evolution and contract tests.
+
+G. BUSINESS AUTOMATION: Salesforce field renamed. Trace workflows,
+   integrations and dashboards referencing the previous field when metadata
+   is available. Recommend field mapping and end-to-end validation.
+
+15. FRONTEND PAGES
+
+Overview; Integrations; Ecosystem Graph; Change Monitor; Impact Simulator;
+Impact Report; Risk Center; Business Impact; Architecture History;
+AI Architecture Assistant; Settings and access controls.
+
+16. SUGGESTED TECH STACK
+
+React + TypeScript, Tailwind CSS, React Flow or Cytoscape.js;
+Node.js + Express; MongoDB for metadata and optionally graph edges;
+Neo4j for advanced graph queries (optional for MVP); Babel Parser and
+TypeScript compiler API; SQL and YAML parsers; OpenAPI schema comparison;
+LLM API for extraction and explanations; JWT/RBAC; Docker;
+Redis/BullMQ and Socket.IO as optional enhancements; OpenTelemetry for
+runtime evidence. Use adapter pattern so new integrations need not change
+the core engine.
+
+17. HACKATHON MVP AND EXPANSION
+
+Core: workspace, a universal graph schema, repository scanner, GitHub PR
+or manual diff analysis, SQL migration analysis, OpenAPI comparison,
+Docker Compose parsing, manual dependency upload, graph traversal,
+compatibility rules, risk/evidence reporting and what-if simulation.
+Select a smaller subset if time is limited; prioritize a working flow.
+
+Advanced: Terraform plan ingestion, cross-repository package versions,
+OpenTelemetry traces, smart test selection, GitHub bot and graph history.
+Future: live cloud connectors, Kubernetes, Kafka, business applications,
+security policy evaluation, historical ML risk prediction and rollout
+planning. These are proposed capabilities, not completed integrations.
+
+18. DEMO AND EVALUATION
+
+Create a fictional e-commerce ecosystem with React, Express, PostgreSQL,
+MongoDB, Redis, Docker, API contracts and multiple repositories.
+Demonstrate a PR change, SQL migration, infrastructure change and manual
+what-if request through the same analysis engine. Fix one proposal and
+show reanalysis. Include a benign change and an unknown-dependency case.
+
+Prepare ground-truth dependency graphs and expected impacts. Measure
+precision, recall, F1, false positives, false negatives, analysis time,
+and evidence correctness. Validate with controlled tests where possible.
+Never claim measured accuracy without actual evaluation.
+
+19. SECURITY AND LIMITATIONS
+
+Use authorized data sources only, tenant isolation, least-privilege
+credentials, encrypted secrets and evidence-level access controls.
+Verify webhook signatures and process duplicate deliveries safely.
+Do not execute untrusted PR code with privileged credentials. Isolate
+optional test execution. Static analysis misses dynamic behavior;
+runtime traces are incomplete; inferred relationships may be wrong.
+Reports are decision support, not guarantees of safety. Human approval
+remains necessary for consequential changes.
+
+20. FINAL PITCH
+
+Organizations know what they are changing, but rarely know everything
+that change could affect. RippleGuard creates an evolving digital map
+of their technology ecosystem and simulates proposed changes across
+code, APIs, databases, infrastructure, security and business operations.
+It traces downstream consequences, explains risks with evidence, exposes
+uncertainty and recommends preventive actions before changes reach
+production.
+
+Core formula:
+Universal Integration Adapters + Versioned Dependency Graph + Change
+Detection + Graph Traversal + Compatibility Rules + Risk and Uncertainty
+Assessment + AI Explanations + Preventive Recommendations.
+
+================================================================
+END OF PROPOSED WORKFLOW
