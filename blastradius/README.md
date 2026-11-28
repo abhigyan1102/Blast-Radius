@@ -6,6 +6,7 @@ From this directory, with Python 3.12 available:
 
 ```bash
 python3.12 -m venv .venv
+.venv/bin/python -m pip install --upgrade "pip>=26.2"
 .venv/bin/python -m pip install -r backend/requirements.txt
 .venv/bin/python -m backend.app.cli --practice CH013
 .venv/bin/python -m backend.app.cli --component S060 --change 'Auth incompatible'
