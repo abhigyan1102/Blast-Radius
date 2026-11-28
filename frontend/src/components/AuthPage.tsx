@@ -309,7 +309,7 @@ export function AuthPage() {
                         required
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
-                        placeholder="Bhanu Agrawal"
+                        placeholder="Enter your full name"
                         className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 py-2.5 pl-10 pr-3.5 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                       />
                     </div>
@@ -332,7 +332,7 @@ export function AuthPage() {
                         autoComplete="organization"
                         value={organization}
                         onChange={(e) => setOrganization(e.target.value)}
-                        placeholder="Acme Engineering"
+                        placeholder="Enter your organization or workspace name"
                         className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 py-2.5 pl-10 pr-3.5 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                       />
                     </div>
@@ -357,7 +357,7 @@ export function AuthPage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@company.com"
+                    placeholder="name@company.com"
                     className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 py-2.5 pl-10 pr-3.5 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
@@ -395,7 +395,9 @@ export function AuthPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder={
-                        mode === 'signup' ? 'Minimum 8 characters' : '••••••••'
+                        mode === 'signup'
+                          ? 'Create a password (at least 8 characters)'
+                          : 'Enter your password'
                       }
                       className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 py-2.5 pl-10 pr-10 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                     />
@@ -433,7 +435,7 @@ export function AuthPage() {
                       required
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="Re-enter your password"
+                      placeholder="Confirm your password"
                       className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 py-2.5 pl-10 pr-3.5 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                     />
                   </div>
