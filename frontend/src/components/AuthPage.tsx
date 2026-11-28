@@ -206,13 +206,11 @@ export function AuthPage() {
               className="mb-6 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200"
             >
               <p className="font-semibold text-amber-100">
-                Supabase environment variables required
+                Authentication is not connected
               </p>
               <p className="mt-1 leading-relaxed text-amber-200/90">
-                Copy <code className="rounded bg-amber-950/60 px-1 py-0.5">frontend/.env.example</code>{' '}
-                to <code className="rounded bg-amber-950/60 px-1 py-0.5">frontend/.env</code> and set{' '}
-                <code className="rounded bg-amber-950/60 px-1 py-0.5">VITE_SUPABASE_URL</code> and{' '}
-                <code className="rounded bg-amber-950/60 px-1 py-0.5">VITE_SUPABASE_ANON_KEY</code>.
+                Connect an authentication provider before signing in, creating an
+                account, or resetting a password.
               </p>
             </div>
           )}
@@ -261,11 +259,11 @@ export function AuthPage() {
               </h2>
               <p className="mt-1 text-sm text-slate-400">
                 {mode === 'login' &&
-                  'Sign in with your Supabase-backed RippleGuard credentials.'}
+                  'Sign in to your RippleGuard workspace.'}
                 {mode === 'signup' &&
                   'Start mapping dependencies and simulating change impact.'}
                 {mode === 'forgot' &&
-                  'Enter your email to receive a Supabase password recovery link.'}
+                  'Password recovery will be available when authentication is connected.'}
               </p>
             </div>
 
@@ -474,7 +472,7 @@ export function AuthPage() {
           </div>
 
           <p className="mt-5 text-center text-xs text-slate-500">
-            Authentication powered by Supabase Auth
+            Authentication provider not connected yet
           </p>
         </div>
       </main>

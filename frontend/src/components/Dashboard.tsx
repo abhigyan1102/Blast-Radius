@@ -45,15 +45,14 @@ export function Dashboard() {
         <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 sm:p-8">
           <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
             <UserCheck className="h-3.5 w-3.5" />
-            <span>Authenticated via Supabase</span>
+            <span>Workspace session active</span>
           </div>
           <h2 className="mt-4 text-2xl font-semibold text-white">
             Welcome, {fullName}
           </h2>
           <p className="mt-2 text-sm text-slate-400 max-w-2xl">
-            Your Supabase session is active. From here you can connect the
-            BlastRadius simulation core, explore downstream dependency paths, and
-            review change-impact reports.
+            From here you can connect the BlastRadius simulation core, explore
+            downstream dependency paths, and review change-impact reports.
           </p>
 
           <dl className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-slate-800 pt-6 text-xs">
