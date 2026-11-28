@@ -1,6 +1,9 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { ArrowDown, ArrowRight, Download, FlaskConical, Play, RotateCcw, Search } from 'lucide-react'
-import { api, errorMessage } from '../api'
+import gsap from 'gsap'
+import { useGSAP } from '@gsap/react'
+import { NetworkArt } from '../site/Shared'
+import { api, errorMessage, scenarioFromPractice } from '../api'
 import DependencyGraph from '../components/DependencyGraph'
 import ScenarioFields, { blankScenario } from '../components/ScenarioFields'
 import { Empty, ErrorNote, Field, latency, Loading, metrics, PageTitle, Panel, RiskBadge, riskOrder, StatBand } from '../components/ui'
@@ -44,6 +47,7 @@ export default function Simulator({ data, result, scenario, onScenario, onResult
   data: WorkspaceData; result: Simulation | null; scenario: Scenario
   onScenario: (scenario: Scenario) => void; onResult: (result: Simulation | null) => void
 }) {
+  const root = useRef<HTMLDivElement>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [selected, setSelected] = useState('')
@@ -54,6 +58,16 @@ export default function Simulator({ data, result, scenario, onScenario, onResult
   const [showUnexposed, setShowUnexposed] = useState(false)
   const inspector = useRef<HTMLDivElement>(null)
   const names = useMemo(() => new Map(data.topology.components.map(item => [item.component_id, item.name])), [data.topology.components])
+
+  useGSAP(() => {
+    const media = gsap.matchMedia()
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.from('.simulation-welcome .network-art, .result-lead, .result-stats', {
+        y: 12, opacity: 0, duration: .45, stagger: .08, ease: 'power2.out',
+      })
+    })
+    return () => media.revert()
+  }, { scope: root, dependencies: [result?.simulation_id], revertOnUpdate: true })
 
   async function run(event: FormEvent) {
     event.preventDefault()
@@ -97,8 +111,8 @@ export default function Simulator({ data, result, scenario, onScenario, onResult
     result.unaffected_components.some(item => [edge.provider_id, edge.consumer_id].includes(item.component_id))
   ) : result?.affected_edges || []
 
-  return <>
-    <PageTitle title="Change Simulator" subtitle="Propose a change, trace downstream exposure, and inspect the evidence behind each risk." />
+  return <div ref={root} className="simulation-view">
+    <PageTitle title="Understand the impact." subtitle="Choose a change. Trace its dependencies. Plan what comes next." />
     <div className="work-split">
       <Panel title="Configure change" subtitle="Start from a practice case or define your own." className="form-panel">
         <form className="form-stack" onSubmit={event => void run(event)}>
@@ -110,7 +124,7 @@ export default function Simulator({ data, result, scenario, onScenario, onResult
       </Panel>
       <div className="stack">
         {busy && !result ? <Loading label="Tracing eligible dependency paths" /> : result ? <>
-          <div className="result-lead">
+          <div className="result-lead" role="status">
             <div><h2>Exposure results</h2><p>{result.root_component.name} · {result.change_type} · {result.execution_time_ms} ms</p></div>
             <div className="button-row">
               <a className="button secondary small" download href={`/api/simulations/${result.simulation_id}/export?format=csv`}><Download size={15} />CSV</a>
@@ -162,8 +176,19 @@ export default function Simulator({ data, result, scenario, onScenario, onResult
               <ol>{actions.map(action => <li key={action.component_id}><strong>{action.component_id} · {action.title}</strong><p>{action.reason}</p></li>)}</ol>
             </details>)}</div>
           </Panel>
-        </> : <Panel className="empty-work"><Empty title="Ready to trace a change">Select a component and run a simulation to see affected components, risk, and dependency paths.</Empty></Panel>}
+        </> : <section className="simulation-welcome" aria-label="Get started with a simulation">
+          <div className="simulation-illustration"><NetworkArt compact /><span>Illustration · your results appear after a run</span></div>
+          <h2>A change starts here.</h2>
+          <p>See how one component can affect the rest. Choose a practice case or configure your own change.</p>
+          <div className="practice-shortcuts">
+            {['CH013', 'CH001'].map(id => data.practices.find(item => item.change_id === id)).filter(item => item !== undefined).map(practice =>
+              <button type="button" key={practice.change_id} onClick={() => onScenario(scenarioFromPractice(practice))}>
+                <span className="practice-code">{practice.change_id}</span><span><strong>{names.get(practice.component_id) || practice.component_id}</strong><small>{practice.change_type} · {practice.urgency}</small></span><ArrowRight size={18} />
+              </button>)}
+          </div>
+          <div className="simulation-steps"><span>Configure a change</span><ArrowRight size={14} /><span>Inspect exposure</span><ArrowRight size={14} /><span>Test a mitigation</span></div>
+        </section>}
       </div>
     </div>
-  </>
+  </div>
 }
