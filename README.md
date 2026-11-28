@@ -194,4 +194,8 @@ See the [architecture](docs/ARCHITECTURE.md), [algorithm](docs/ALGORITHM.md), [A
 
 **Project contributors:** Abhigyan Singh, Eshanth Arjun, Bhanu Agarwal, Kunal, and Sainiki.
 
-OpenAI Codex assisted with implementation and documentation; ImageGen produced interface references. The participant workbook and Rules sheet define the benchmark. Benchmark and repository data are not sent to an LLM.
+OpenAI Codex assisted with implementation and documentation; ImageGen produced interface references. The participant workbook and Rules sheet define the benchmark. The deterministic simulation engine does not use an LLM. When a user sends a Snorlax chat question, the message and selected workbook/simulation context are sent to Gemini; private repository code is not included.
+
+### Snorlax assistant
+
+Open the floating Snorlax to ask about BlastRadius, the workbook, or your current simulation. Drag it anywhere with mouse/touch, or move it with arrow keys. [Chatbot setup and API details](docs/CHATBOT.md) explain server-side Gemini configuration.

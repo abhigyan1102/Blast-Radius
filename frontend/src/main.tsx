@@ -4,6 +4,7 @@ import '@fontsource-variable/geist'
 import './styles.css'
 import './site.css'
 import { AuthProvider, useAuth } from './auth'
+import SnorlaxChat from './chat/SnorlaxChat'
 import Home from './site/Home'
 import AuthPage from './site/AuthPage'
 import Dashboard from './site/Dashboard'
@@ -37,6 +38,6 @@ function Routes() {
 }
 function App() {
   const { user } = useAuth()
-  return <BenchmarkSessionProvider key={user?.id || 'public'}><Routes /></BenchmarkSessionProvider>
+  return <BenchmarkSessionProvider key={user?.id || 'public'}><Routes /><SnorlaxChat /></BenchmarkSessionProvider>
 }
 createRoot(document.getElementById('root')!).render(<StrictMode><AuthProvider><App /></AuthProvider></StrictMode>)

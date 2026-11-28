@@ -131,3 +131,11 @@
 - The homepage now preloads public authentication configuration. Login and signup share the in-flight request and a five-minute memory cache, so route changes do not repeatedly wait for provider discovery. Providers still come from the backend configuration; no credentials or sessions enter this cache. Added an unanimated reserved loading area for cold requests and a retry action for failures. Used the InsForge SDK integration skill and the installed SDK's public-config method.
 - Validation: build, type checking, lint, and whitespace checks passed. All 35 Chrome regression checks passed. New coverage verifies one settings request across home/login/signup, cache expiry and provider removal, cold-load form position stability, failure recovery, reversible single-pin stacking, and cleanup for reduced motion/mobile. Reviewed start/middle/end workflow screenshots. Auth responses in regression tests are mocked; cold network latency and actual provider consent are not eliminated or claimed tested.
 - Local preview only. No push, deployment, backend/provider configuration, or simulation engine changes.
+
+## Snorlax companion — 2026-11-29
+
+- Added an original SVG Snorlax companion with mouse, touch, and keyboard movement, a responsive chat panel, and session-only conversation history.
+- Added server-side Gemini chat grounded in the workbook and cached simulation, with bounded context, shared request limits, sanitized errors, and retryable UI. Kept the API key in ignored local configuration only.
+- Verified a live Gemini 2.5 Flash response against S006: 22 downstream, 1 High, 15 Degraded, 6 Uncertain. Added backend and browser coverage; see docs/CHATBOT.md for configuration.
+- Implementation and test work performed with Codex; human contribution attribution is unchanged.
+- PR validation on current main: 46 backend tests, 4 chatbot Playwright tests, TypeScript production build, ESLint, and a supplied-key scan passed.
