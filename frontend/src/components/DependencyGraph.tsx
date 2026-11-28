@@ -1,9 +1,9 @@
-import { memo, useMemo } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  Background, Controls, Handle, MarkerType, Position, ReactFlow,
+  Background, Controls, Handle, MarkerType, MiniMap, Position, ReactFlow,
   type Edge, type Node, type NodeProps, type NodeTypes,
 } from '@xyflow/react'
-import { Database, Network, Server } from 'lucide-react'
+import { Database, Network, Server, Maximize2, X } from 'lucide-react'
 import '@xyflow/react/dist/style.css'
 import type { Affected, Component, Dependency, Risk } from '../types'
 
@@ -67,6 +67,17 @@ export default function DependencyGraph({ components, dependencies, affected, se
   layout?: 'domains' | 'hops' | 'neighborhood'
   showUnexposed?: boolean
 }) {
+  const [expanded, setExpanded] = useState(false)
+  const [minimap, setMinimap] = useState(false)
+  const [edgeId, setEdgeId] = useState('')
+  const modal = useRef<HTMLDialogElement>(null)
+  const expandButton = useRef<HTMLButtonElement>(null)
+  function closeExpanded() {
+    setExpanded(false)
+    requestAnimationFrame(() => expandButton.current?.focus())
+  }
+  const edge = dependencies.find(item => item.edge_id === edgeId)
+  useEffect(() => { if (expanded) modal.current?.showModal() }, [expanded])
   const { nodes, edges, signature } = useMemo(() => {
     const affectedMap = new Map(affected?.map(item => [item.component_id, item]))
     const shown = affected && !showUnexposed ? components.filter(node => affectedMap.has(node.component_id)) : components
@@ -105,26 +116,42 @@ export default function DependencyGraph({ components, dependencies, affected, se
     const graphEdges: Edge[] = dependencies.filter(edge => shownIds.has(edge.provider_id) && shownIds.has(edge.consumer_id)).map(edge => {
       const uncertain = !['Confirmed', 'Observed'].includes(edge.evidence) || !['Hard', 'Soft'].includes(edge.strength)
         || !['API', 'Data', 'Event', 'Auth'].includes(edge.contract_type)
-      const highlighted = selectedPath.has(edge.edge_id) || (!affected && [edge.provider_id, edge.consumer_id].includes(selected || ''))
+      const highlighted = edge.edge_id === edgeId || selectedPath.has(edge.edge_id) || (!affected && [edge.provider_id, edge.consumer_id].includes(selected || ''))
       const unexposed = affected && (!affectedMap.has(edge.provider_id) || !affectedMap.has(edge.consumer_id))
       const color = highlighted ? stroke.active : uncertain ? stroke.uncertain : unexposed ? stroke.muted : stroke.ordinary
       return { id: edge.edge_id, source: `component:${edge.provider_id}`, target: `component:${edge.consumer_id}`, type: 'smoothstep',
         markerEnd: { type: MarkerType.ArrowClosed, color, width: 15, height: 15 }, zIndex: highlighted ? 3 : 1,
         style: { stroke: color, strokeDasharray: uncertain ? '7 5' : undefined, strokeWidth: highlighted ? 3 : 1.5,
           opacity: unexposed ? 0.45 : 1 },
+        interactionWidth: 20, focusable: true,
         ariaLabel: `${edge.edge_id}, ${edge.provider_id} to ${edge.consumer_id}, ${edge.contract_type}, ${edge.strength}, ${edge.evidence}`,
       }
     })
     return { nodes: graphNodes, edges: graphEdges, signature: JSON.stringify([layout, graphNodes.map(node => node.id)]) }
-  }, [components, dependencies, affected, selected, showUnexposed, roles, cycleIds, layout, onSelect])
+  }, [components, dependencies, affected, selected, showUnexposed, roles, cycleIds, layout, onSelect, edgeId])
 
-  return <div className="diagram" aria-label="Dependency graph">
-    {nodes.length > 0 ? <ReactFlow key={signature} nodes={nodes} edges={edges} nodeTypes={nodeTypes}
-      fitView fitViewOptions={{ padding: 0.14, minZoom: 0.12, maxZoom: 1.1 }} minZoom={0.12} maxZoom={2.5}
-      nodesDraggable={false} nodesConnectable={false} elementsSelectable={false} proOptions={{ hideAttribution: true }}>
-      <Background gap={19} size={1.25} color="#b9c8c5" />
-      <Controls showInteractive={false} />
-    </ReactFlow> : <div className="empty"><p>No graph nodes match the filters.</p></div>}
-    <div className="graph-key"><span><i /> Provider → consumer</span><span><i className="dotted" /> Uncertain edge</span></div>
+  const scene = nodes.length > 0 ? <ReactFlow key={`${signature}-${expanded}`} nodes={nodes} edges={edges} nodeTypes={nodeTypes}
+    fitView fitViewOptions={{ padding: 0.14, minZoom: 0.12, maxZoom: 1.1 }} minZoom={0.12} maxZoom={2.5}
+    onEdgeClick={(_event, selectedEdge) => setEdgeId(selectedEdge.id)}
+    nodesDraggable={false} nodesConnectable={false} elementsSelectable={false} proOptions={{ hideAttribution: true }}>
+    <Background gap={19} size={1.25} color="#b9c8c5" />
+    <Controls showInteractive={false} />
+    {minimap && <MiniMap pannable zoomable nodeColor={node => node.type === 'domain' ? 'transparent' : '#739761'} maskColor="#18221b22" />}
+  </ReactFlow> : <div className="empty"><p>No graph nodes match the filters.</p></div>
+  const toolbar = <div className="graph-toolbar">
+    <label>Inspect edge<select aria-label="Inspect graph connection" value={edge?.edge_id || ''} onChange={event => setEdgeId(event.target.value)}><option value="">Select an edge</option>{dependencies.map(item => <option key={item.edge_id} value={item.edge_id}>{item.edge_id} · {item.provider_id} → {item.consumer_id}</option>)}</select></label>
+    <button type="button" className="button secondary small" aria-pressed={minimap} onClick={() => setMinimap(!minimap)}>Minimap</button>
+    <button type="button" className="button secondary small" ref={expandButton} aria-label={expanded ? 'Close expanded graph' : 'Expand graph'} onClick={() => expanded ? closeExpanded() : setExpanded(true)}>{expanded ? <X size={16} /> : <Maximize2 size={16} />}{expanded ? 'Close' : 'Expand'}</button>
   </div>
+  const details = edge && <div className="graph-edge-detail" role="status"><strong>{edge.edge_id} · {edge.provider_id} → {edge.consumer_id}</strong><span>{edge.contract_type} · {edge.strength} · {edge.evidence}</span><small>Provider → consumer: the consumer depends on the provider. Evidence provenance is not a probability of failure.</small></div>
+  return <>
+    {!expanded && toolbar}
+    <div className="diagram" aria-label="Dependency graph">{expanded ? <p className="empty">Graph is open in the expanded view.</p> : scene}
+      <div className="graph-key"><span><i /> Provider → consumer</span><span><i className="dotted" /> Uncertain edge</span></div>
+    </div>
+    {!expanded && details}
+    {expanded && <dialog ref={modal} className="graph-modal" aria-label="Expanded dependency graph" onClose={closeExpanded}>
+      {toolbar}<div className="diagram">{scene}</div>{details}<p className="scope-note">Provider → consumer · Dashed edges have uncertain declarations · Escape closes this view.</p>
+    </dialog>}
+  </>
 }

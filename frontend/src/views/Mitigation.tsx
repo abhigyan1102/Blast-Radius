@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { FlaskConical, GitCompareArrows, Plus, X } from 'lucide-react'
 import { api, errorMessage } from '../api'
+import DependencyGraph from '../components/DependencyGraph'
 import ScenarioFields, { blankScenario } from '../components/ScenarioFields'
 import { Empty, ErrorNote, Field, PageTitle, Panel, RiskBadge, riskOrder, StatBand } from '../components/ui'
 import type { Comparison, Counts, Edit, MitigationRank, Scenario, Simulation, WorkspaceData } from '../types'
@@ -25,6 +26,7 @@ function scenarioOf(result: Simulation | null): Scenario {
 }
 
 export default function Mitigation({ data, last }: { data: WorkspaceData; last: Simulation | null }) {
+  const [graphSelection, setGraphSelection] = useState('')
   const [scenario, setScenario] = useState(() => scenarioOf(last))
   const [second, setSecond] = useState(() => scenarioOf(last))
   const [mode, setMode] = useState<'edits' | 'scenario'>('edits')
@@ -169,6 +171,15 @@ export default function Mitigation({ data, last }: { data: WorkspaceData; last: 
           {result.assumptions.length > 0 && <Panel title="Sandbox assumptions"><ul className="list">
             {result.assumptions.map((value, index) => <li key={index}>{value}</li>)}
           </ul></Panel>}
+          <details className="comparison-graphs"><summary>Compare dependency graphs</summary>
+            <Panel title="Original exposure graph" className="graph-panel">
+              <DependencyGraph components={data.topology.components} dependencies={result.original.affected_edges} affected={result.original.affected_components} selected={graphSelection} onSelect={setGraphSelection} layout="hops" />
+            </Panel>
+            <Panel title="Variant exposure graph" className="graph-panel">
+              <DependencyGraph components={data.topology.components} dependencies={result.variant.affected_edges} affected={result.variant.affected_components} selected={graphSelection} onSelect={setGraphSelection} layout="hops" />
+            </Panel>
+            <p className="scope-note">Both graphs show the backend's recomputed exposure, not a production topology modification.</p>
+          </details>
           <Panel title="Changed edges">
             {result.changed_edges.length ? <ul className="compact-list">{result.changed_edges.map(change => {
               const edge = change.after || change.before

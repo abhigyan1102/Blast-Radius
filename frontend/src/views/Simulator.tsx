@@ -129,6 +129,7 @@ export default function Simulator({ data, result, scenario, onScenario, onResult
             <div className="button-row">
               <a className="button secondary small" download href={`/api/simulations/${result.simulation_id}/export?format=csv`}><Download size={15} />CSV</a>
               <a className="button secondary small" download href={`/api/simulations/${result.simulation_id}/export?format=json`}><Download size={15} />JSON</a>
+              <a className="button secondary small" href="#report">Impact report</a>
               <a className="button secondary small" href="#mitigation"><FlaskConical size={15} />Test mitigation</a>
             </div>
           </div>
