@@ -215,3 +215,18 @@
 .home-page[data-theme=dark] .workflow-step .network-art { background: none; }
 .home-page[data-theme=dark] .home-action { background: #1c201d; }
 @media (max-width: 540px) { .home-page .nav-actions { gap: 10px; } }
+
+.oauth-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.oauth-actions .product-button { min-height: 46px; padding: 10px 12px; gap: 10px; border-color: #747775; font-size: 14px; }
+.oauth-actions .product-button:disabled { cursor: default; }
+.oauth-actions :is(img, svg) { flex: none; }
+.oauth-divider { display: flex; align-items: center; gap: 12px; margin-block: 22px; font-size: 13px; }
+.oauth-divider::before, .oauth-divider::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+@media (max-width: 480px) { .oauth-actions { grid-auto-flow: row; } }
+@media (prefers-reduced-motion: no-preference) {
+ .route-enter { animation: route-enter .26s ease-out; }
+ .inspection-result, .connect-section, .feature-accordion p { animation: route-enter .3s ease-out; }
+ .home-theme-toggle, .workspace-sidebar nav a { transition: background-color .18s ease, color .18s ease; }
+ .product-site :is(.product-button, .button):active:not(:disabled) { transform: translateY(1px); }
+}
+@keyframes route-enter { from { opacity: .55; } to { opacity: 1; } }
