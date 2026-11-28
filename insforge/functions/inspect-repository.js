@@ -15,7 +15,7 @@ export function parseRepository(input) {
   if (!name || name === '.' || name === '..') throw new InspectionError('Invalid repository name.')
   return `${match[1]}/${name}`
 }
-async function boundedText(response, limit) {
+export async function boundedText(response, limit) {
   if (Number(response.headers.get('content-length')) > limit) throw new InspectionError('Repository response exceeds the inspection size limit.', 413)
   const reader = response.body.getReader(); const chunks = []; let size = 0
   try {
@@ -38,7 +38,7 @@ export async function inspectRepository(input, token = '', fetcher = fetch) {
   // Fixed destination and redirect rejection prevent forwarding credentials to arbitrary hosts.
   const signal = AbortSignal.timeout(25000)
   async function github(path, limit = 2_000_000) {
-    const response = await fetcher(`https://api.github.com/repos/${requested}/${path}`, { headers, redirect: 'error', signal })
+    const response = await fetcher(`https://api.github.com/repos/${requested}${path ? `/${path}` : ""}`, { headers, redirect: 'error', signal })
     if (response.status === 404) throw new InspectionError('Repository not found or inaccessible. For private repositories, check the selected repository and Contents: read permission on your token.', 404)
     if (response.status === 401) throw new InspectionError('GitHub rejected the token. Check that it is valid and has not expired.', 401)
     if (response.status === 403 || response.status === 429) throw new InspectionError('GitHub denied access or its rate limit was reached. Check token permissions, organization approval, or try again later.', 429)
@@ -100,7 +100,7 @@ export async function inspectRepository(input, token = '', fetcher = fetch) {
 // The caller's JWT is verified by InsForge; the database uses the same identity and RLS.
 export function makeHandler(createClient, env, inspector = inspectRepository) {
   const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization, apikey', 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
-  const respond = (body, status = 200) => new Response(JSON.stringify(body), { status, headers })
+  const respond = (body, status = 200) => new Response(JSON.stringify(status >= 400 ? { error: 'INSPECTION_ERROR', message: body.error } : body), { status, headers })
   return async request => {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers })
     if (request.method !== 'POST') return respond({ error: 'Method not allowed' }, 405)

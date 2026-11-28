@@ -72,7 +72,9 @@ class LimitBody:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope["method"] != "POST" or not scope["path"].startswith("/api/"):
+        if (scope["type"] != "http" or scope["method"] != "POST" or not scope["path"].startswith("/api/")
+                or scope["path"].startswith("/api/auth/")
+                or scope["path"] == "/api/database/records/repository_inspections"):
             await self.app(scope, receive, send)
             return
         request = Request(scope)

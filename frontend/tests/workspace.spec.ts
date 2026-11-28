@@ -9,7 +9,7 @@ test('runs a practice simulation, inspects evidence, and recomputes a mitigation
     if (url.hostname === '127.0.0.1' || url.hostname === 'localhost') await route.continue()
     else { remote.push(url.origin); await route.abort() }
   })
-  await page.goto('/')
+  await page.goto('/#overview')
   await expect(page.getByRole('heading', { name: /Know what breaks/ })).toBeVisible()
   await expect(page.getByText('Dataset validated')).toBeVisible()
   await page.getByRole('link', { name: 'Run a simulation' }).click()
@@ -80,7 +80,7 @@ test('keeps overview and simulator usable at narrow widths', async ({ page }) =>
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 800 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('/')
+    await page.goto('/#overview')
     const heading = page.getByRole('heading', { name: /Know what breaks/ })
     await expect(heading).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
@@ -100,7 +100,7 @@ test('keeps overview and simulator usable at narrow widths', async ({ page }) =>
 
 
 test('validates the participant workbook without activating an alternate snapshot', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#overview')
   await page.getByText('Import a compatible workbook').click()
   await page.getByLabel('Select workbook').setInputFiles('../data/PS04_Before_It_Breaks.xlsx')
   await page.getByRole('button', { name: 'Validate workbook' }).click()

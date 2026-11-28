@@ -1,0 +1,107 @@
+import { expect, test, type Page } from '@playwright/test'
+const user = { id: '00000000-0000-0000-0000-000000000001', email: 'engineer@example.test', profile: { name: 'Engineer' } }
+const session = { user, accessToken: `test.${btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 }))}.signature`, csrfToken: 'test-csrf' }
+const config = { oAuthProviders: [], requireEmailVerification: true, verifyEmailMethod: 'code', resetPasswordMethod: 'code', passwordMinLength: 6, disableSignup: false }
+const report = { id: 'report-1', user_id: user.id, full_name: 'team/private-app', html_url: 'https://github.com/team/private-app', is_private: true, branch: 'main', commit_sha: 'a'.repeat(40), inspected_at: '2026-11-28T06:00:00Z', report: { file_count: 32, manifest_count: 1, dependency_count: 2, partial: false, warnings: [], scope: 'Static inventory. No runtime topology or vulnerability audit.', manifests: [{ path: 'package.json', total: 2, dependencies: [{ name: 'react', kind: 'dependencies' }, { name: 'vite', kind: 'devDependencies' }] }], signals: [{ name: 'Containers', count: 1, paths: ['Dockerfile'] }] } }
+async function mockPlatform(page: Page, signedIn = false) {
+  let authenticated = signedIn
+  let saved = false
+  let submitted: unknown
+  await page.route(/\/(api\/auth\/|api\/database\/records\/repository_inspections|functions\/inspect-repository)/, async route => {
+    const path = new URL(route.request().url()).pathname
+    const json = (body: unknown, status = 200) => route.fulfill({ status, json: body })
+    if (path.endsWith('public-config')) return json(config)
+    if (path.endsWith('/refresh')) return authenticated ? json(session) : json({ error: 'AUTH_ERROR', message: 'No session' }, 401)
+    if (path.endsWith('/users')) return json({ user, requireEmailVerification: true })
+    if (path.endsWith('/email/verify')) {
+      if (route.request().postDataJSON().otp !== '123456') return json({ error: 'AUTH_ERROR', message: 'Invalid or expired verification code' }, 400)
+      authenticated = true; return json(session)
+    }
+    if (path.endsWith('/sessions')) {
+      if (route.request().postDataJSON().password === 'wrong-password') return json({ error: 'AUTH_ERROR', message: 'Invalid email or password' }, 401)
+      authenticated = true; return json(session)
+    }
+    if (path.endsWith('/logout')) { authenticated = false; return json({ success: true }) }
+    if (path.endsWith('/email/send-reset-password')) return json({ success: true })
+    if (path.endsWith('/email/exchange-reset-password-token')) return json({ token: 'reset-test-token' })
+    if (path.endsWith('/email/reset-password')) return json({ success: true })
+    if (path.endsWith('/repository_inspections')) {
+      if (route.request().method() === 'DELETE') { saved = false; return route.fulfill({ status: 204 }) }
+      return json(saved ? [report] : [])
+    }
+    if (path.endsWith('/inspect-repository')) { submitted = route.request().postDataJSON(); saved = true; return json({ inspection: report }) }
+    return json({ error: 'AUTH_ERROR', message: `Unexpected endpoint ${path}` }, 500)
+  })
+  return { submission: () => submitted }
+}
+test('homepage stays readable and routes anonymous dashboard visitors to login', async ({ page }) => {
+  await mockPlatform(page)
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 800 }); await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    const heading = page.getByRole('heading', { level: 1, name: 'See the impact. Before you ship.' })
+    await expect(heading).toBeVisible(); await page.evaluate(() => document.fonts.ready)
+    expect(await heading.evaluate(el => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)))).toBeLessThanOrEqual(3)
+    await expect(page.getByRole('link', { name: 'Connect a repository', exact: true })).toBeInViewport()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  }
+  await page.goto('/#dashboard')
+  await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible()
+  await expect(page).toHaveURL(/#login$/)
+})
+test('signup requires email verification before workspace access', async ({ page }) => {
+  await mockPlatform(page); await page.goto('/#signup')
+  await page.getByLabel('Your name').fill('Engineer'); await page.getByLabel('Email', { exact: true }).fill(user.email)
+  await page.getByLabel('Password', { exact: true }).fill('secure-password')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page.getByRole('heading', { name: 'Check your inbox.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Your code. A clearer picture.' })).toHaveCount(0)
+  await page.getByLabel('Verification code').fill('000000'); await page.getByRole('button', { name: 'Verify email' }).click()
+  await expect(page.getByRole('alert')).toContainText('Invalid or expired')
+  await page.getByLabel('Verification code').fill('123456'); await page.getByRole('button', { name: 'Verify email' }).click()
+  await expect(page.getByRole('heading', { name: 'Your code. A clearer picture.' })).toBeVisible()
+  await page.reload(); await expect(page.getByRole('heading', { name: 'Your code. A clearer picture.' })).toBeVisible()
+  await page.getByRole('button', { name: 'Sign out' }).click(); await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible()
+  await page.goto('/#dashboard'); await expect(page).toHaveURL(/#login$/)
+})
+test('login errors and password reset are actionable', async ({ page }) => {
+  await mockPlatform(page); await page.goto('/#login')
+  await page.getByLabel('Email', { exact: true }).fill(user.email); await page.getByLabel('Password', { exact: true }).fill('wrong-password')
+  await page.getByRole('button', { name: 'Log in', exact: true }).click(); await expect(page.getByRole('alert')).toContainText('Invalid email or password')
+  await page.getByRole('link', { name: 'Forgot password?' }).click(); await expect(page.getByRole('heading', { name: 'Reset your password.' })).toBeVisible(); await page.getByLabel('Email', { exact: true }).fill(user.email)
+  await page.getByRole('button', { name: 'Send reset code' }).click(); await page.getByLabel('Verification code').fill('123456'); await page.getByLabel('New password').fill('a-new-password')
+  await page.getByRole('button', { name: 'Update password' }).click(); await expect(page.getByRole('heading', { name: 'Password updated.' })).toBeVisible()
+})
+test('private repository inspection saves a report and clears the one-use token', async ({ page }) => {
+  const mocked = await mockPlatform(page, true); await page.goto('/#dashboard')
+  await page.getByLabel('Repository URL').fill(report.html_url)
+  await page.getByLabel('Use a GitHub token').check(); await page.getByLabel('GitHub read-only token').fill('github_pat_fixture_only')
+  await page.getByRole('button', { name: 'Connect and inspect' }).click()
+  await expect(page.getByRole('heading', { name: report.full_name, exact: true })).toBeVisible()
+  expect(mocked.submission()).toEqual({ url: report.html_url, token: 'github_pat_fixture_only' })
+  await expect(page.getByText('react', { exact: true })).toBeVisible()
+  expect(await page.evaluate(() => JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage } }))).not.toContain('github_pat_fixture_only')
+  await page.getByRole('button', { name: 'Inspect latest commit' }).click(); await expect(page.getByLabel('GitHub read-only token')).toHaveValue('')
+  await page.reload(); await expect(page.getByRole('button', { name: /team\/private-app Private/ })).toBeVisible()
+  await page.getByRole('button', { name: `Remove ${report.full_name}` }).click(); await page.getByRole('button', { name: 'Remove', exact: true }).click()
+  await expect(page.getByRole('button', { name: /team\/private-app Private/ })).toHaveCount(0)
+})
+test('auth and dashboard fit mobile and capture design review screenshots', async ({ page }) => {
+  await mockPlatform(page, true)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 800 }); await page.goto('/#dashboard')
+    await expect(page.getByLabel('Repository URL')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    if (width === 1280) await page.screenshot({ path: '/tmp/blastradius-dashboard.png', animations: 'disabled' })
+  }
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 800 }); await page.goto('/#login')
+    await expect(page.getByRole('button', { name: 'Log in', exact: true })).toBeInViewport()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    if (width === 1280) await page.screenshot({ path: '/tmp/blastradius-login.png', fullPage: true })
+  }
+  await page.goto('/'); await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await page.screenshot({ path: '/tmp/blastradius-home.png', fullPage: true })
+})

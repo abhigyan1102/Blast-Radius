@@ -20,7 +20,12 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), tailwindcss()],
-    server: { proxy: { '/api': { target, changeOrigin: mode === 'insforge' }, '/insforge': { target: platform, changeOrigin: true, rewrite: path => path.replace(/^\/insforge/, ''), cookieDomainRewrite: '', cookiePathRewrite: '/' } } },
+    server: { proxy: {
+      '/api/auth': { target: platform, changeOrigin: true, cookieDomainRewrite: '', cookiePathRewrite: '/' },
+      '/api/database/records/repository_inspections': { target: platform, changeOrigin: true },
+      '/functions/inspect-repository': { target: platform, changeOrigin: true },
+      '/api': { target, changeOrigin: mode === 'insforge' },
+    } },
     build: {
       rollupOptions: {
         output: {

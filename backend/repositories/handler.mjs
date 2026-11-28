@@ -1,7 +1,8 @@
+import { inspectRepository, InspectionError, boundedText } from './inspect.mjs'
 // The caller's JWT is verified by InsForge; the database uses the same identity and RLS.
 export function makeHandler(createClient, env, inspector = inspectRepository) {
   const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization, apikey', 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
-  const respond = (body, status = 200) => new Response(JSON.stringify(body), { status, headers })
+  const respond = (body, status = 200) => new Response(JSON.stringify(status >= 400 ? { error: 'INSPECTION_ERROR', message: body.error } : body), { status, headers })
   return async request => {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers })
     if (request.method !== 'POST') return respond({ error: 'Method not allowed' }, 405)

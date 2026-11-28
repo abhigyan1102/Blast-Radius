@@ -38,3 +38,12 @@
 - Connected the frontend via `make dev-insforge` and a Git-ignored HTTPS origin setting. All five Chrome smoke tests passed against the hosted API. All 33 Python tests, frontend lint, type checking and build passed locally.
 - The pinned CLI is development-only. npm reports inherited advisories in the current vendor CLI dependency tree. The deployed image uses only Python runtime dependencies.
 - Setup and deployment commands are recorded in `docs/INSFORGE.md`. The GitHub publication remains at the earlier core milestone.
+
+## Onboarding and repository workspace · 28 November 2026
+
+- Applied gpt-taste and image-to-code: generated and analyzed six section/screen references, then built the public homepage, InsForge email signup/verification/login/reset, authenticated repository workspace, and account signout. Kept the benchmark simulator as a separately labeled public demonstration.
+- Added live InsForge owner-scoped repository storage and deployed the authenticated `inspect-repository` function. Public URLs and private GitHub tokens are supported. Tokens are used for one inspection and not persisted; reports contain bounded static manifest inventory and infrastructure file signals.
+- Fixed SDK origin routing after browser tests exposed path-prefix incompatibility. Added first-party auth proxying and server-confirmed logout. InsForge redirect allowlist now includes the precise local login/reset callbacks.
+- Passed 34 Python tests, 10 repository/handler tests, frontend lint/typecheck/build and 10 Chrome smoke tests (5 real hosted benchmark, 5 mocked auth/repository workflows). Live checks read a public sample and private InnoVedam, rejected anonymous function access, and exercised invalid login and anonymous table denial. Do not equate mocked auth tests with real inbox verification or two-user RLS validation; those remain release checks.
+- Current SDK has one known Zod advisory chain (three npm high entries); no compatible fix was available. See docs/WORKSPACE_AUTH.md for limits and docs/design/ONBOARDING.md for visual extraction.
+- The user stopped further implementation and changed the publication target to abhigyan1102/Blast-Radius. Its origin/main matches the user-created local commit afdfea9, which captured initial work during this task. Publish the current verified follow-up changes there; no publication to InnoVedam in this milestone.

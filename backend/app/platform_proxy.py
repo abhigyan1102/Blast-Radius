@@ -17,8 +17,11 @@ AUTH_PATHS = {
 ALLOWED = AUTH_PATHS | {"api/database/records/repository_inspections", "functions/inspect-repository"}
 
 
-@router.api_route("/insforge/{path:path}", methods=["GET", "POST", "PATCH", "DELETE"])
-async def platform_proxy(path: str, request: Request):
+@router.api_route("/api/auth/{auth_path:path}", methods=["GET", "POST"], include_in_schema=False)
+@router.api_route("/api/database/records/repository_inspections", methods=["GET", "POST", "PATCH", "DELETE"], include_in_schema=False)
+@router.post("/functions/inspect-repository", include_in_schema=False)
+async def platform_proxy(request: Request):
+    path = request.url.path.lstrip("/")
     if path not in ALLOWED:
         raise HTTPException(404, "Unknown platform route")
     if len(request.url.query) > 4096:
