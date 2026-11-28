@@ -9,9 +9,9 @@ const fields = [
   { key: 'strength', title: 'Strength' }, { key: 'contract_type', title: 'Contract' }, { key: 'evidence', title: 'Evidence' },
 ] as const
 
-export default function Infrastructure({ data }: { data: WorkspaceData }) {
+export default function Infrastructure({ data, initialSelection = '' }: { data: WorkspaceData; initialSelection?: string }) {
   const [filters, setFilters] = useState(all)
-  const [selected, setSelected] = useState('')
+  const [selected, setSelected] = useState(initialSelection)
   const [focused, setFocused] = useState(false)
   const [cyclesOnly, setCyclesOnly] = useState(false)
   const { topology } = data

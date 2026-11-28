@@ -7,10 +7,12 @@ import { AuthProvider, useAuth } from './auth'
 import Home from './site/Home'
 import AuthPage from './site/AuthPage'
 import Dashboard from './site/Dashboard'
+import { BenchmarkSessionProvider } from './workspace/BenchmarkSession'
+import { benchmarkSections } from './workspace/navigation'
 const BenchmarkApp = lazy(() => import('./BenchmarkApp'))
-const benchmarkRoutes = ['overview', 'infrastructure', 'simulator', 'mitigation', 'evidence', 'evaluation']
+const benchmarkRoutes: string[] = benchmarkSections.map(([id]) => id)
 function readRoute() { return location.hash.slice(1) || 'home' }
-function App() {
+function Routes() {
   const [page, setPage] = useState(readRoute)
   const { user, loading, error, refresh } = useAuth()
   useEffect(() => {
@@ -25,5 +27,9 @@ function App() {
   if (page === 'dashboard') return loading ? <p role="status" className="route-loading">Opening your workspace…</p> : user ? <Dashboard key={user.id} /> : error ? <div className="route-loading"><p role="alert">{error}</p><button className="product-button dark" onClick={() => void refresh()}>Retry authentication</button></div> : <AuthPage mode="login" />
   if (page === 'login' || page === 'signup' || page === 'reset') return <AuthPage key={page} mode={page} />
   return <Home />
+}
+function App() {
+  const { user } = useAuth()
+  return <BenchmarkSessionProvider key={user?.id || 'public'}><Routes /></BenchmarkSessionProvider>
 }
 createRoot(document.getElementById('root')!).render(<StrictMode><AuthProvider><App /></AuthProvider></StrictMode>)

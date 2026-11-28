@@ -3,9 +3,10 @@ import { ArrowUpRight, ChevronRight, Database, Zap } from 'lucide-react'
 import WorkspaceShell from './site/WorkspaceShell'
 import './benchmark.css'
 import { errorMessage, workspace } from './api'
-import { blankScenario } from './components/ScenarioFields'
+import { benchmarkSections, type BenchmarkRoute } from './workspace/navigation'
+import { useBenchmarkSession } from './workspace/BenchmarkSession'
 import { ErrorNote, Loading } from './components/ui'
-import type { Scenario, Simulation, WorkspaceData } from './types'
+import type { WorkspaceData } from './types'
 
 const Overview = lazy(() => import('./views/Overview'))
 const Infrastructure = lazy(() => import('./views/Infrastructure'))
@@ -14,11 +15,12 @@ const Mitigation = lazy(() => import('./views/Mitigation'))
 const Evidence = lazy(() => import('./views/Evidence'))
 const Evaluation = lazy(() => import('./views/Evaluation'))
 
-const sections = [
-  ['simulator', 'Simulator'], ['infrastructure', 'Infrastructure'], ['mitigation', 'Mitigation'],
-  ['evidence', 'Evidence'], ['evaluation', 'Evaluation'], ['overview', 'Dataset'],
-] as const
-type Route = typeof sections[number][0]
+const Engineering = lazy(() => import('./views/Engineering'))
+const Integrations = lazy(() => import('./views/Integrations'))
+const Changes = lazy(() => import('./views/Changes'))
+const ImpactReport = lazy(() => import('./views/ImpactReport'))
+const sections = benchmarkSections
+type Route = BenchmarkRoute
 
 function route(): Route {
   const hash = window.location.hash.slice(1)
@@ -30,8 +32,7 @@ export default function BenchmarkApp() {
   const [data, setData] = useState<WorkspaceData>()
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
-  const [scenario, setScenario] = useState<Scenario>(blankScenario)
-  const [result, setResult] = useState<Simulation | null>(null)
+  const { scenario, setScenario, result, setResult, clear, focusComponent, setFocusComponent } = useBenchmarkSession()
 
   useEffect(() => {
     function change() {
@@ -56,12 +57,12 @@ export default function BenchmarkApp() {
   }, [attempt])
 
   function refresh() {
-    setData(undefined); setError(''); setResult(null); setScenario(blankScenario); setAttempt(attempt + 1)
+    setData(undefined); setError(''); clear(); setAttempt(attempt + 1)
   }
 
   const currentResult = result && result.dataset_version === data?.topology.dataset_version ? result : null
 
-  return <WorkspaceShell section="benchmark">
+  return <WorkspaceShell section="benchmark" components={data?.topology.components} onComponent={setFocusComponent}>
     <main id="main-content" tabIndex={-1} className={`workspace-main benchmark-main page-${page}`}>
       <div className="workspace-breadcrumb"><Zap size={17} /><span>Benchmark</span><ChevronRight size={15} /><span>{sections.find(([id]) => id === page)?.[1]}</span></div>
       <nav className="benchmark-tabs" aria-label="Benchmark navigation">
@@ -71,8 +72,12 @@ export default function BenchmarkApp() {
       {!data ? error ? <div className="stack"><ErrorNote message={error} /><button className="button secondary retry" type="button"
         onClick={refresh}>Retry workspace</button></div> : <Loading /> :
         <Suspense fallback={<Loading label="Loading view" />}>
+          {page === 'engineering' && <Engineering data={data} />}
+          {page === 'integrations' && <Integrations data={data} />}
+          {page === 'changes' && <Changes data={data} />}
+          {page === 'report' && <ImpactReport data={data} />}
           {page === 'overview' && <Overview data={data} onImport={refresh} />}
-          {page === 'infrastructure' && <Infrastructure data={data} />}
+          {page === 'infrastructure' && <Infrastructure key={focusComponent} data={data} initialSelection={focusComponent} />}
           {page === 'simulator' && <Simulator data={data} scenario={scenario} onScenario={setScenario} result={currentResult} onResult={setResult} />}
           {page === 'mitigation' && <Mitigation data={data} last={currentResult} />}
           {page === 'evidence' && <Evidence data={data} />}
