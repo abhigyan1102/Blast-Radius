@@ -99,9 +99,19 @@
 - Reviewed desktop and 320px screenshots. Lint, typecheck and build passed; 11 targeted browser tests passed, covering theme persistence across routes/reloads, keyboard activation, 320/390/768/1440px widths, sampled 4.5:1 text contrast, blocked preference storage, and mocked onboarding with hosted benchmark flows.
 - Local only; no push or deployment.
 
+## Social sign-in and navigation motion · 28 November 2026
+
+- Added GitHub and Google buttons to login and signup using the providers advertised by InsForge. The browser SDK uses PKCE with the existing approved `/#login` return URL. The production gateway allows only the two provider starts and the code exchange through its existing origin, size and cookie controls.
+- InsForge already served both provider authorization URLs using Shared Keys. Added instructions for optional project-owned OAuth credentials in `docs/INSFORGE.md`. A real provider consent and account sign-in requires the user’s account. Automated browser flows use simulated consent and exchange responses.
+- Used a generated sign-in reference for provider button and divider placement, then reviewed desktop and 320px browser renders. Kept the established layout and added short entrance fades and interaction feedback with reduced-motion support.
+- Local validation: frontend lint, typecheck and build passed; 36 Python tests passed. All 28 browser checks passed (27 in the full run, plus the corrected recovery-test selector on targeted rerun), covering PKCE, cancellation, failed provider starts, expired returns, mobile/keyboard access, reduced motion, email auth, contrast and benchmark flows. Reviewed desktop and 320px login screenshots.
+- Verified live localhost provider starts: GitHub and Google authorization pages are reached through the existing InsForge configuration. No real account consent/session was completed; successful exchanges in regression tests are mocked. GitHub Shared Keys callback was confirmed as `https://api.insforge.dev/auth/v1/shared/callback`.
+- Added brief route fades to auth, dashboard and benchmark pages, softened the homepage entrance, and retained simulator state and existing GSAP result animations. Reduced-motion preferences disable entrances and smooth anchor scrolling.
+- The release uses the existing InsForge Shared Keys setup and the hosted `/#login` return URL. The frontend and same-origin auth gateway ship together on InsForge Compute.
+
 ### Snorlax navigation guide
 
 - Added an 88 px draggable Snorlax guide with pointer and keyboard positioning. It answers navigation questions locally and links to the site's existing screens.
 - Frontend production build (including TypeScript) and ESLint passed. OpenAI Codex assisted with implementation and validation.
 
-- Added friendly greetings and server-side Gemini navigation replies with local fallback. OpenAI Codex assisted. Validation passed for 38 backend tests, including a mocked Gemini response, plus frontend lint and production build. A live provider check requires a replacement server secret.
+- Added friendly greetings and server-side Gemini navigation replies with local fallback. OpenAI Codex assisted. Validation passed for 39 backend tests, including a mocked Gemini response, plus frontend lint and production build. A live provider check requires a replacement server secret.

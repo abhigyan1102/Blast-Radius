@@ -21,7 +21,7 @@ function Routes() {
   const [page, setPage] = useState(readRoute)
   const { user, loading, error, refresh } = useAuth()
   useEffect(() => {
-    const change = () => { const next = readRoute(); if (next === 'how-it-works') { document.getElementById(next)?.scrollIntoView({ behavior: 'smooth' }); return } setPage(next); window.scrollTo(0, 0) }
+    const change = () => { const next = readRoute(); if (next === 'how-it-works') { document.getElementById(next)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); return } setPage(next); window.scrollTo(0, 0) }
     window.addEventListener('hashchange', change); return () => window.removeEventListener('hashchange', change)
   }, [])
   useEffect(() => {

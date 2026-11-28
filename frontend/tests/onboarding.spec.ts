@@ -155,3 +155,85 @@ test('retired integration link resolves to the existing repository workspace', a
   await expect(page).toHaveURL(/#dashboard$/)
   await expect(page.getByLabel('Repository URL')).toBeVisible()
 })
+
+for (const [provider, label, authPage] of [['github', 'GitHub', 'login'], ['google', 'Google', 'signup']] as const) {
+  test(`uses InsForge PKCE for ${label} sign-in and opens the workspace`, async ({ page, baseURL }) => {
+    await mockPlatform(page)
+    const origin = new URL(baseURL!).origin
+    const providerURL = `https://${provider}.example.test/authorize`
+    let challenge = ''
+    await page.route('**/api/auth/public-config', route => route.fulfill({ json: { ...config, oAuthProviders: [provider] } }))
+    await page.route(`**/api/auth/oauth/${provider}*`, async route => {
+      const params = new URL(route.request().url()).searchParams
+      expect(params.get('redirect_uri')).toBe(`${origin}/#login`)
+      challenge = params.get('code_challenge') || ''
+      expect(challenge).toMatch(/^[\w-]{43}$/)
+      await route.fulfill({ json: { authUrl: providerURL } })
+    })
+    await page.route(providerURL, route => route.fulfill({ status: 302, headers: { location: `${origin}/?insforge_code=mock-one-time-code#login` } }))
+    await page.route('**/api/auth/oauth/exchange', async route => {
+      const { code, code_verifier } = route.request().postDataJSON()
+      expect(code).toBe('mock-one-time-code')
+      const { createHash } = await import('node:crypto')
+      expect(createHash('sha256').update(code_verifier).digest('base64url')).toBe(challenge)
+      await route.fulfill({ json: session })
+    })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto(`/#${authPage}`)
+    await expect(page.locator('.auth-layout')).toHaveCSS('animation-name', 'none')
+    await page.getByRole('button', { name: `Continue with ${label}` }).click()
+    await expect(page.getByRole('heading', { name: 'Your code. A clearer picture.' })).toBeVisible()
+    await expect(page).toHaveURL(`${origin}/#dashboard`)
+  })
+}
+
+test('an OAuth cancellation returns to an actionable login form', async ({ page }) => {
+  await mockPlatform(page)
+  await page.goto('/?error=access_denied#login')
+  await expect(page.getByRole('alert')).toContainText('Sign-in was cancelled or could not finish')
+  await expect(page.getByRole('button', { name: 'Log in', exact: true })).toBeEnabled()
+  await expect(page).toHaveURL(/\/#login$/)
+})
+
+
+test('OAuth start failure restores both providers and email sign-in', async ({ page }) => {
+  await mockPlatform(page)
+  await page.route('**/api/auth/public-config', route => route.fulfill({ json: { ...config, oAuthProviders: ['github', 'google'] } }))
+  await page.route('**/api/auth/oauth/github*', route => route.fulfill({ status: 503, json: { message: 'Unavailable' } }))
+  await page.goto('/#login')
+  await page.getByRole('button', { name: 'Continue with GitHub' }).click()
+  await expect(page.getByRole('alert')).toContainText('Could not start GitHub sign-in')
+  await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Log in', exact: true })).toBeEnabled()
+})
+
+test('expired OAuth returns stay recoverable without repeating errors on later visits', async ({ page }) => {
+  await mockPlatform(page)
+  await page.route('**/api/auth/oauth/exchange', route => route.fulfill({ status: 400, json: { message: 'Expired code' } }))
+  await page.goto('/?insforge_code=expired#login')
+  await expect(page.getByRole('alert')).toContainText('Sign-in was cancelled or could not finish')
+  await page.getByRole('link', { name: 'Back to home' }).click()
+  await page.getByRole('banner').getByRole('link', { name: 'Log in', exact: true }).click()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
+test('social sign-in fits mobile, supports keyboard and respects motion preference', async ({ page }) => {
+  await mockPlatform(page)
+  await page.route('**/api/auth/public-config', route => route.fulfill({ json: { ...config, oAuthProviders: ['github', 'google'] } }))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/#login')
+  await expect(page.locator('.auth-layout')).toHaveCSS('animation-name', 'route-enter')
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    for (const provider of ['GitHub', 'Google']) await expect(page.getByRole('button', { name: `Continue with ${provider}` })).toBeInViewport()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  }
+  await page.getByRole('button', { name: 'Continue with GitHub' }).focus()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeFocused()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(page.locator('.auth-layout')).toHaveCSS('animation-name', 'none')
+  await page.getByRole('link', { name: 'Back to home' }).click()
+  await expect(page.locator('.home-hero h1')).toHaveCSS('opacity', '1')
+  await expect(page.locator('.home-hero h1')).toHaveCSS('transform', 'none')
+})
