@@ -231,10 +231,19 @@ class BatchRequest(Record):
         return self
 
 
+class RiskPair(Record):
+    component_id: Identifier
+    risk: Risk
+    is_root: bool
+
+
 class BatchItem(Record):
     scenario_id: str
     scenario: Scenario
-    result: SimulationResult | None = None
+    summary: SimulationSummary | None = None
+    pairs: tuple[RiskPair, ...] = ()
+    deterministic: bool | None = None
+    execution_time_ms: float | None = None
     error: str | None = None
 
 
@@ -244,6 +253,7 @@ class BatchResult(Record):
     failed: int
     deterministic: int
     elapsed_ms: float
+    dataset_version: str
 
 
 class DatasetSummary(Record):

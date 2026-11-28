@@ -14,3 +14,10 @@
 - `.venv/bin/python -m pytest -q backend/tests/test_engine.py` passed 23 tests. The suite checks 160 generated small graphs against an independent exhaustive oracle and repeats all 36 practice scenarios.
 - CH013 yielded 22 downstream components (High 1, Degraded 15, Uncertain 6, Tier 0 downstream 6). Public data contains two cycle groups.
 - Next: complete typed, loopback-first API and exports, then connect the frontend to live endpoints.
+
+## Backend API and sandbox
+
+- Added FastAPI metadata, topology, simulation, comparison, sandbox, telemetry, batch, and CSV/JSON export routes. The workbook validation and activation endpoints take a bounded raw XLSX payload. The recent-result cache is bounded per process.
+- Full Python suite: 30 passed. TestClient verified typed errors, CORS, body limits, unseen scenarios, exports, batch results, and snapshot immutability. The installed Starlette version reports a TestClient transport deprecation warning.
+- CH013 sandbox isolation of L008 reduces downstream exposure from 22 to 3 and Tier 0 downstream exposure from 6 to 0, assuming the relationship can be isolated. Softening confirmed hard edge L013 removes one High exposure.
+- Installed frontend dependencies and created the lockfile. Generated six independent frontend references and a standalone hero illustration. Next: integrate the six frontend views and verify in a browser.
