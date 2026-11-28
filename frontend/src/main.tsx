@@ -8,10 +8,15 @@ import Home from './site/Home'
 import AuthPage from './site/AuthPage'
 import Dashboard from './site/Dashboard'
 import { BenchmarkSessionProvider } from './workspace/BenchmarkSession'
-import { benchmarkSections } from './workspace/navigation'
+import { benchmarkSections, resolveWorkspaceRoute } from './workspace/navigation'
 const BenchmarkApp = lazy(() => import('./BenchmarkApp'))
 const benchmarkRoutes: string[] = benchmarkSections.map(([id]) => id)
-function readRoute() { return location.hash.slice(1) || 'home' }
+function readRoute() {
+  const raw = location.hash.slice(1) || 'home'
+  const route = resolveWorkspaceRoute(raw)
+  if (route !== raw) history.replaceState(null, '', `#${route}`)
+  return route
+}
 function Routes() {
   const [page, setPage] = useState(readRoute)
   const { user, loading, error, refresh } = useAuth()

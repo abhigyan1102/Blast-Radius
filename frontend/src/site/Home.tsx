@@ -34,12 +34,12 @@ export default function Home() {
     return () => media.revert()
   }, { scope: root })
   return <div ref={root} className="product-site">
-    <header className="product-nav"><Brand /><nav aria-label="Main navigation"><a href="#how-it-works">How it works</a><a href="#overview">Explore demo <ArrowUpRight size={14} /></a></nav><div className="nav-actions"><a className="quiet-link" href={user ? '#dashboard' : '#login'}>{user ? 'Workspace' : 'Log in'}</a><a className="product-button lime" href={user ? '#dashboard' : '#signup'}>Get started <ArrowRight size={16} /></a></div></header>
+    <header className="product-nav"><Brand /><nav aria-label="Main navigation"><a href="#how-it-works">How it works</a><a href="#simulator">Explore demo <ArrowUpRight size={14} /></a></nav><div className="nav-actions"><a className="quiet-link" href={user ? '#dashboard' : '#login'}>{user ? 'Workspace' : 'Log in'}</a><a className="product-button lime" href={user ? '#dashboard' : '#signup'}>Get started <ArrowRight size={16} /></a></div></header>
     <main className="w-full max-w-full overflow-x-hidden" id="main-content">
       <section className="home-hero">
         <h1 className="home-entrance max-w-6xl">See the impact.<br />Before you ship.</h1>
         <p className="home-entrance">Understand your dependencies.<br className="mobile-break" /> Explore what a change could affect.</p>
-        <div className="hero-actions home-entrance"><a className="product-button dark" href={user ? '#dashboard' : '#signup'}>Connect a repository <ArrowUpRight size={18} /></a><a className="product-button outline" href="#overview">Explore the simulator <ArrowRight size={18} /></a></div>
+        <div className="hero-actions home-entrance"><a className="product-button dark" href={user ? '#dashboard' : '#signup'}>Connect a repository <ArrowUpRight size={18} /></a><a className="product-button outline" href="#simulator">Explore the simulator <ArrowRight size={18} /></a></div>
         <div className="hero-network home-entrance"><NetworkArt /></div>
       </section>
       <div className="capability-strip" aria-label="Product capabilities"><div className="capability-track">{[0, 1].map(copy => <div key={copy} aria-hidden={copy === 1}>{capabilities.map(label => <span key={label}><GitBranch size={17} />{label}</span>)}</div>)}</div></div>

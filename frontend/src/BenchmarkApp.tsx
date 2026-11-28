@@ -1,9 +1,9 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
-import { ArrowUpRight, ChevronRight, Database, Zap } from 'lucide-react'
+import { ArrowUpRight, ChevronRight, Zap } from 'lucide-react'
 import WorkspaceShell from './site/WorkspaceShell'
 import './benchmark.css'
 import { errorMessage, workspace } from './api'
-import { benchmarkSections, type BenchmarkRoute } from './workspace/navigation'
+import { benchmarkSections, resolveWorkspaceRoute, type BenchmarkRoute } from './workspace/navigation'
 import { useBenchmarkSession } from './workspace/BenchmarkSession'
 import { ErrorNote, Loading } from './components/ui'
 import type { WorkspaceData } from './types'
@@ -15,15 +15,13 @@ const Mitigation = lazy(() => import('./views/Mitigation'))
 const Evidence = lazy(() => import('./views/Evidence'))
 const Evaluation = lazy(() => import('./views/Evaluation'))
 
-const Engineering = lazy(() => import('./views/Engineering'))
-const Integrations = lazy(() => import('./views/Integrations'))
 const Changes = lazy(() => import('./views/Changes'))
 const ImpactReport = lazy(() => import('./views/ImpactReport'))
 const sections = benchmarkSections
 type Route = BenchmarkRoute
 
 function route(): Route {
-  const hash = window.location.hash.slice(1)
+  const hash = resolveWorkspaceRoute(window.location.hash.slice(1))
   return sections.find(([id]) => id === hash)?.[0] || 'overview'
 }
 
@@ -65,15 +63,9 @@ export default function BenchmarkApp() {
   return <WorkspaceShell section="benchmark" components={data?.topology.components} onComponent={setFocusComponent}>
     <main id="main-content" tabIndex={-1} className={`workspace-main benchmark-main page-${page}`}>
       <div className="workspace-breadcrumb"><Zap size={17} /><span>Benchmark</span><ChevronRight size={15} /><span>{sections.find(([id]) => id === page)?.[1]}</span></div>
-      <nav className="benchmark-tabs" aria-label="Benchmark navigation">
-        {sections.map(([id, label]) => <a key={id} href={`#${id}`} aria-current={page === id ? 'page' : undefined}>{label}</a>)}
-      </nav>
-      <div className="benchmark-source"><Database size={14} /><span>Participant workbook · PS-04</span><span>Separate from your connected repositories</span></div>
       {!data ? error ? <div className="stack"><ErrorNote message={error} /><button className="button secondary retry" type="button"
         onClick={refresh}>Retry workspace</button></div> : <Loading /> :
         <Suspense fallback={<Loading label="Loading view" />}>
-          {page === 'engineering' && <Engineering data={data} />}
-          {page === 'integrations' && <Integrations data={data} />}
           {page === 'changes' && <Changes data={data} />}
           {page === 'report' && <ImpactReport data={data} />}
           {page === 'overview' && <Overview data={data} onImport={refresh} />}
@@ -83,7 +75,7 @@ export default function BenchmarkApp() {
           {page === 'evidence' && <Evidence data={data} />}
           {page === 'evaluation' && <Evaluation data={data} />}
         </Suspense>}
-      <footer className="benchmark-footer"><span>INNOVEDAM 2026 · Deterministic benchmark</span><a href="/api/openapi.json" target="_blank" rel="noreferrer">OpenAPI schema <ArrowUpRight size={14} /></a></footer>
+      <footer className="benchmark-footer"><span>Participant workbook · INNOVEDAM 2026 · Separate from repository inspections</span><a href="/api/openapi.json" target="_blank" rel="noreferrer">OpenAPI schema <ArrowUpRight size={14} /></a></footer>
     </main>
   </WorkspaceShell>
 }

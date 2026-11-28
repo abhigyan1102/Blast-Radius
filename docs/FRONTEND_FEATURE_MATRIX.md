@@ -1,5 +1,7 @@
 # Master frontend requirements: comparison and integration matrix
 
+> Current cleanup: Engineering and Integrations screens were removed as redundant. Infrastructure owns graph exploration; Workspace owns repository connection; Dataset owns workbook validation. One sidebar replaces duplicate tabs and the top utility bar. Recent analyses remain in the report selector. The account-only dialog, planned connector UI, dataset marketing sections and duplicate simulator owner-action list were removed. The audit below records the earlier milestone; backend gaps remain unchanged.
+
 Audit: 28 November 2026. Source: supplied RippleGuard master frontend brief. Existing product remains BlastRadius. Preserve the React/Vite architecture, InsForge authentication, immutable participant dataset, and Python scoring engine. No backend/schema changes are authorized in this milestone. No visual reference image accompanied this brief; retain the established design and add an optional token-based dark workspace theme.
 
 ## Verified contracts and feature comparison

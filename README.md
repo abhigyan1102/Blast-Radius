@@ -35,7 +35,7 @@ An existing Chromium distribution can be selected through `BLASTRADIUS_BROWSER`.
 
 | View | Workflow |
 | --- | --- |
-| Overview | Inspect workbook validation, breakdowns and domain ownership. Validate and optionally activate a compatible XLSX snapshot. |
+| Dataset | Inspect workbook validation, breakdowns and provenance. Validate and optionally activate a compatible XLSX snapshot. |
 | Infrastructure Explorer | Search and filter a directed graph, inspect providers and consumers, and focus a neighborhood or cycle group. |
 | Change Simulator | Load a practice case or enter any valid component and change type. Open the strongest-risk path, review telemetry, and export a root-inclusive CSV or JSON result. |
 | Mitigation Lab | Recompute a scenario with isolated edges, assumed soft fallbacks, proposed relationships, updated provenance, or backward compatibility. Compare with an independent alternate scenario and rank individual edits. |
@@ -81,8 +81,8 @@ Risk reflects declared or sandboxed relationships and can change if the source i
 
 ## Additive frontend workspace
 
-The existing benchmark now also includes Engineering, Integrations, Changes, and Impact report views. Use Ctrl/Command K to find pages or loaded components. The sidebar can collapse on desktop, and the theme button switches between light and Emerald Obsidian dark mode. Expand a graph for inspection, toggle its minimap, or select an edge to read its declaration.
+The benchmark uses one sidebar with Simulator, Infrastructure, Mitigation and Impact report, plus Evidence, Practice cases, Dataset and Evaluation. Repository connection remains in Workspace. Use Ctrl/Command K to find pages or loaded components. The sidebar can collapse on desktop, and the theme button switches between light and Emerald Obsidian dark mode. Expand a graph for inspection, toggle its minimap, or select an edge to read its declaration.
 
 Run a simulation, open Impact report, inspect owner actions and evidence, then compare mitigation graphs. Up to 20 recent responses remain available during the browser session; reload and account changes clear them. CSV/JSON exports use the backend's recent-result cache and may expire. Print creates a browser-printable report; it does not save an approval.
 
-See [feature/API comparison](docs/FRONTEND_FEATURE_MATRIX.md) for exact supported contracts and missing backend capabilities, and [design and interaction notes](docs/design/WORKSPACE_ADDITIONS.md) for editable frontend modules. Engineering, integration and review views do not grant organization roles. Approvals, invitations, notifications and business-operation mapping still require backend support.
+See [feature/API comparison](docs/FRONTEND_FEATURE_MATRIX.md) for exact supported contracts and missing backend capabilities, and [design and interaction notes](docs/design/WORKSPACE_ADDITIONS.md) for editable frontend modules. The workspace does not grant organization roles. Approvals, invitations, notifications and business-operation mapping still require backend support.

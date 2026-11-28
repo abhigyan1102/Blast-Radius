@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react'
-import { ArrowDown, ArrowRight, Download, FlaskConical, Play, RotateCcw, Search } from 'lucide-react'
+import { ArrowRight, Download, FlaskConical, Play, RotateCcw, Search } from 'lucide-react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { NetworkArt } from '../site/Shared'
@@ -171,12 +171,6 @@ export default function Simulator({ data, result, scenario, onScenario, onResult
               </tr>)}</tbody></table></div> : <Empty title="No matching components">Adjust the result filters.</Empty>}
           </Panel>
           {selectedItem && <div ref={inspector} tabIndex={-1} className="inspector-anchor"><PathInspector item={selectedItem} names={names} /></div>}
-          <Panel title="Engineering action plan" subtitle="Tasks grouped by owner and ranked by exposure, criticality, evidence, and fan-out.">
-            <div className="details-list">{Object.entries(result.action_plan).map(([owner, actions]) => <details key={owner}>
-              <summary>{owner} · {actions.length} {actions.length === 1 ? 'task' : 'tasks'} <ArrowDown size={15} /></summary>
-              <ol>{actions.map(action => <li key={action.component_id}><strong>{action.component_id} · {action.title}</strong><p>{action.reason}</p></li>)}</ol>
-            </details>)}</div>
-          </Panel>
         </> : <section className="simulation-welcome" aria-label="Get started with a simulation">
           <div className="simulation-illustration"><NetworkArt compact /><span>Illustration · your results appear after a run</span></div>
           <h2>A change starts here.</h2>

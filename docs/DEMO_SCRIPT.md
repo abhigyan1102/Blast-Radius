@@ -2,7 +2,7 @@
 
 ## 0:00–1:00 · Why this exists
 
-A small infrastructure change can reach systems outside the team's immediate dependency list. BlastRadius gives engineers the dependency paths, uncertainty and owner-specific tasks they need before shipping. Open Overview. Point out 60 components, 107 edges, six domains and two cycle groups in the released synthetic topology.
+A small infrastructure change can reach systems outside the team's immediate dependency list. BlastRadius gives engineers the dependency paths, uncertainty and owner-specific tasks they need before shipping. Open Dataset. Point out 60 components, 107 edges, six domains and two cycle groups in the released synthetic topology.
 
 ## 1:00–2:00 · Architecture and scoring
 

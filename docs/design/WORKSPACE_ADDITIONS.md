@@ -1,5 +1,7 @@
 # Additive workspace design
 
+> Current cleanup: Engineering and Integrations screens were removed as redundant. Infrastructure owns graph exploration; Workspace owns repository connection; Dataset owns workbook validation. One sidebar replaces duplicate tabs and the top utility bar. Recent analyses remain in the report selector. The account-only dialog, planned connector UI, dataset marketing sections and duplicate simulator owner-action list were removed. The audit below records the earlier milestone; backend gaps remain unchanged.
+
 The supplied master brief is compared against actual backend code in `docs/FRONTEND_FEATURE_MATRIX.md`. Existing BlastRadius identity, routing, authentication and benchmark rules remain authoritative. This is an additive frontend milestone, not a backend replacement or a claim of enterprise RBAC completeness.
 
 ## Image-first references

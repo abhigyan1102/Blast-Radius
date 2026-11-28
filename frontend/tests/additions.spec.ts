@@ -10,16 +10,15 @@ test('catalog, simulation, session report and repository navigation share one re
   await expect(page.getByLabel('Practice scenario')).toHaveValue('CH013')
   await page.getByRole('button', { name: 'Run simulation' }).click()
   await expect(page.getByRole('heading', { name: 'Exposure results' })).toBeVisible()
-  await page.getByRole('navigation', { name: 'Benchmark navigation' }).getByRole('link', { name: 'Impact report', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Workspace navigation' }).getByRole('link', { name: 'Impact report', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Review the exposure.' })).toBeVisible()
   await expect(page.locator('.result-stats')).toContainText('22')
   await expect(page.getByRole('table', { name: 'Downstream exposure by owner' })).toContainText('Team F')
   await page.locator('.report-evidence details').filter({ hasText: 'S009' }).first().locator('summary').click()
   await expect(page.locator('.report-evidence details[open]')).toContainText('Confirmed')
   await page.screenshot({ path: '/tmp/blastradius-report-populated.png', animations: 'disabled' })
-  await page.getByRole('navigation', { name: 'Benchmark navigation' }).getByRole('link', { name: 'Engineering', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Recent analyses' })).toBeVisible()
-  await expect(page.locator('.recent-analysis-list')).toContainText('identity-queue')
+  await page.getByRole('navigation', { name: 'Workspace navigation' }).getByRole('link', { name: 'Infrastructure', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Infrastructure Explorer' })).toBeVisible()
   await page.getByRole('link', { name: 'BlastRadius home' }).click()
   await page.goto('/#report')
   await expect(page.locator('.result-stats')).toContainText('22')
@@ -54,8 +53,8 @@ test('graph supports edge evidence, minimap, expanded keyboard close and compari
 })
 
 test('command palette selects real components and theme persists without changing routes', async ({ page }) => {
-  await page.goto('/#engineering')
-  await expect(page.getByRole('heading', { name: 'Your dependency landscape.' })).toBeVisible({ timeout: 15000 })
+  await page.goto('/#infrastructure')
+  await expect(page.getByRole('heading', { name: 'Infrastructure Explorer' })).toBeVisible({ timeout: 15000 })
   await page.keyboard.press('Control+k')
   await expect(page.getByRole('dialog', { name: 'Find your next step' })).toBeVisible()
   await page.getByLabel('Search pages and loaded components', { exact: true }).fill('S006')
@@ -68,9 +67,6 @@ test('command palette selects real components and theme persists without changin
   await expect(page.locator('.workspace-shell')).toHaveAttribute('data-theme', 'dark')
   await page.getByRole('button', { name: 'Collapse sidebar' }).click()
   await expect(page.getByRole('button', { name: 'Expand sidebar' })).toBeVisible()
-  await page.getByRole('button', { name: 'Account details', exact: true }).click()
-  await expect(page.getByRole('dialog', { name: 'Account details' })).toContainText('public benchmark')
-  await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Use light theme' }).click()
 })
 
@@ -78,26 +74,43 @@ test('added views fit mobile and laptop and render live design screenshots', asy
   await page.emulateMedia({ reducedMotion: 'reduce' })
   for (const width of [320, 768, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: width === 1440 ? 900 : 800 })
-    for (const route of ['engineering', 'integrations', 'changes', 'report']) {
+    for (const route of ['overview', 'infrastructure', 'changes', 'report']) {
       await page.goto(`/#${route}`)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 15000 })
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
       if (width === 1440) await page.screenshot({ path: `/tmp/blastradius-${route}-new.png`, animations: 'disabled' })
     }
   }
-  await page.goto('/#integrations')
+  await page.goto('/#overview')
   await page.getByRole('button', { name: 'Use dark theme' }).click()
-  await page.screenshot({ path: '/tmp/blastradius-integrations-dark.png', animations: 'disabled' })
-  await expect(page.getByText('Requires backend support', { exact: true })).toBeVisible()
+  await page.screenshot({ path: '/tmp/blastradius-dataset-dark.png', animations: 'disabled' })
+  await expect(page.getByText('Dataset validated', { exact: true })).toBeVisible()
 })
 
 test('workspace failures remain errors until a successful retry', async ({ page }) => {
   let failed = true
   await page.route('**/api/workspace', route => failed ? route.fulfill({ status: 503, json: { detail: 'Workspace temporarily unavailable' } }) : route.continue())
-  await page.goto('/#engineering')
+  await page.goto('/#infrastructure')
   await expect(page.getByRole('alert')).toContainText('Workspace temporarily unavailable')
-  await expect(page.getByRole('heading', { name: 'Your dependency landscape.' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Infrastructure Explorer' })).toHaveCount(0)
   failed = false
   await page.getByRole('button', { name: 'Retry workspace' }).click()
-  await expect(page.getByRole('heading', { name: 'Your dependency landscape.' })).toBeVisible({ timeout: 15000 })
+  await expect(page.getByRole('heading', { name: 'Infrastructure Explorer' })).toBeVisible({ timeout: 15000 })
+})
+
+test('consolidated views have one navigation and old links still resolve', async ({ page }) => {
+  await page.goto('/#engineering')
+  await expect(page).toHaveURL(/#infrastructure$/)
+  await expect(page.getByRole('heading', { name: 'Infrastructure Explorer' })).toBeVisible({ timeout: 15000 })
+  await expect(page.getByRole('navigation', { name: 'Benchmark navigation' })).toHaveCount(0)
+  const nav = page.getByRole('navigation', { name: 'Workspace navigation' })
+  await expect(nav.getByRole('link', { name: 'Infrastructure', exact: true })).toHaveCount(1)
+  await expect(nav.getByRole('link', { name: 'Integrations', exact: true })).toHaveCount(0)
+  await expect(nav.getByRole('link', { name: 'Engineering overview', exact: true })).toHaveCount(0)
+  await page.setViewportSize({ width: 390, height: 800 })
+  await expect(nav).toBeHidden()
+  await page.getByRole('button', { name: 'Navigation', exact: true }).click()
+  await nav.getByRole('link', { name: 'Simulator', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Understand the impact.' })).toBeVisible()
+  await expect(nav).toBeHidden()
 })
