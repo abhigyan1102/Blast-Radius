@@ -195,3 +195,7 @@ See the [architecture](docs/ARCHITECTURE.md), [algorithm](docs/ALGORITHM.md), [A
 **Project contributors:** Abhigyan Singh, Eshanth Arjun, Bhanu Agarwal, Kunal, and Sainiki.
 
 OpenAI Codex assisted with implementation and documentation; ImageGen produced interface references. The participant workbook and Rules sheet define the benchmark. Benchmark and repository data are not sent to an LLM.
+
+### Snorlax guide
+
+Set `GEMINI_API_KEY` as a **backend runtime secret** to enable Gemini replies. Restart the API after updating its environment. `GEMINI_MODEL` optionally selects another generateContent model. The default is gemini-3.1-flash-lite. Never prefix the key with VITE_. The guide sends the question, previous question on this screen, and page identifier. Greetings and navigation fallback work offline. The public demo limits calls per backend process to 12/minute and 200/rolling day. Set project quotas in Google AI Studio for deployment-wide limits.

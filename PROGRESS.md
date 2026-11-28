@@ -103,3 +103,5 @@
 
 - Added an 88 px draggable Snorlax guide with pointer and keyboard positioning. It answers navigation questions locally and links to the site's existing screens.
 - Frontend production build (including TypeScript) and ESLint passed. OpenAI Codex assisted with implementation and validation.
+
+- Added friendly greetings and server-side Gemini navigation replies with local fallback. OpenAI Codex assisted. Validation passed for 38 backend tests, including a mocked Gemini response, plus frontend lint and production build. A live provider check requires a replacement server secret.

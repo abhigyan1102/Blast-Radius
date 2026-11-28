@@ -1,4 +1,4 @@
-/* global document, window, location, ResizeObserver */
+/* global document, window, location, ResizeObserver, fetch, AbortSignal */
 /* Drop-in, local-only navigation guide. The host owns sessions and authorization. */
 (() => {
   if (document.querySelector('blast-guide')) return
@@ -27,7 +27,7 @@
   header,form,.options{display:flex;align-items:center;gap:8px;padding:12px 15px}header{background:#222c23;justify-content:space-between}small{display:block;color:#b7c6b6;font-size:12px}button{border:1px solid #526153;background:#273228;border-radius:18px;padding:6px 10px}
   .log{padding:10px 14px;overflow:auto;max-height:min(44vh,365px)}.msg{margin:5px 0 10px;padding:10px 12px;background:#262e27;border-radius:12px;overflow-wrap:anywhere}.user{background:#354b37;margin-left:20px}a{color:#b8f5cd;display:block;margin-top:6px}.options{flex-wrap:wrap;padding-block:2px}.options button{font-size:12px}
   form input{min-width:0;flex:1;border:1px solid #5b685c;border-radius:12px;background:#111612;color:white;padding:9px}form button{background:#b8f5cd;color:#142419} [hidden]{display:none!important}
-  </style><section hidden aria-label="BlastRadius Guide"><header><div><strong>BlastRadius Guide</strong><small class="where"></small></div><button class="close" aria-label="Close guide">×</button></header><div class="log" role="log" aria-live="polite"></div><div class="options"></div><form><input maxlength="500" aria-label="Ask the guide" placeholder="Where can I find…?" autocomplete="off"><button>Send</button></form></section><button class="toggle" aria-expanded="false" aria-label="Ask guide" title="Snorlax · Drag to move · Tap to chat · Arrow keys to reposition">
+  </style><section hidden aria-label="BlastRadius Guide"><header><div><strong>BlastRadius Guide</strong><small class="where"></small></div><button class="close" aria-label="Close guide">×</button></header><div class="log" role="log" aria-live="polite"></div><div class="options"></div><small style="padding:8px 15px 0">Questions are sent to Gemini when available.</small><form><input maxlength="500" aria-label="Ask the guide" placeholder="Where can I find…?" autocomplete="off"><button>Send</button></form></section><button class="toggle" aria-expanded="false" aria-label="Ask guide" title="Snorlax · Drag to move · Tap to chat · Arrow keys to reposition">
 <svg viewBox="0 0 100 100" aria-hidden="true">
   <g stroke="#17383c" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
     <!-- Seated silhouette, pointed ears and heavy arms -->
@@ -56,10 +56,33 @@
       msg.append(a)}
     log.append(msg);log.scrollTop=log.scrollHeight
   }
-  function ask(raw){
+  let previousQuestion=""
+  let generation=0
+  async function ask(raw){
     const q=raw.trim().toLowerCase();if(!q)return
+    const turn=++generation
     say(raw,[],true);input.value=''
     const c=context(), link=p=>[p[1],'#'+p[0]]
+    if (/^(hi+|hey+|hello+|namaste|good (morning|afternoon|evening))[!. ]*$/i.test(q)) {
+      say("Hey! I’m Snorlax. Are you exploring a repository, or trying to see what a change might affect?");return
+    }
+    if (/^(thanks|thank you|thankyou|shukriya)[!. ]*$/i.test(q)) {say("You’re welcome! I’m here if you get stuck.");return}
+    const pending=document.createElement('div')
+    pending.className='msg';pending.textContent='Snorlax is thinking…';log.append(pending);log.scrollTop=log.scrollHeight
+    try {
+      const response=await fetch('/api/guide/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({message:raw.trim(),page:c.current?.[0] || 'home',previous_question:previousQuestion}),signal:AbortSignal.timeout(15000)})
+      if(!response.ok) throw new Error('Guide unavailable')
+      const {answer}=await response.json()
+      if(typeof answer!=='string' || !answer.trim()) throw new Error('Empty reply')
+      if(turn!==generation)return
+      previousQuestion=raw.trim()
+      const links=c.pages.filter(p=>answer.toLowerCase().includes(p[1].toLowerCase())).slice(0,2).map(link)
+      say(answer,links);return
+    } catch {
+      if(turn!==generation)return
+      say("I can’t reach Gemini right now. I can still help you find your way around.")
+    } finally {pending.remove()}
     if(/password|reset/.test(q)){say(catalog[10][2],[link(catalog[10])]);return}
     if(/what.*(happen|going|here)|current (screen|page|status)|where am i|kya ho raha/.test(q)){
       say((c.current?'You’re on '+c.current[1]+'. '+c.current[2]: 'The repository workspace is for connected projects. The benchmark starts in Simulator.'),c.current?[]:[link(catalog[1])]);return
@@ -139,6 +162,6 @@
   get('.close').onclick=()=>opened(false)
   get('form').onsubmit=e=>{e.preventDefault();ask(input.value)}
   shadow.addEventListener('keydown',e=>{if(e.key==='Escape')opened(false)})
-  window.addEventListener('hashchange',()=>{log.replaceChildren();say('What would you like to find on this screen?');refresh()})
-  document.body.append(host);layout();say('Ask what this screen shows or where to go next.');refresh()
+  window.addEventListener('hashchange',()=>{generation++;previousQuestion='';log.replaceChildren();say('What would you like to find on this screen?');refresh()})
+  document.body.append(host);layout();say('Hey, I’m Snorlax! What are you trying to do today?');refresh()
 })()

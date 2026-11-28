@@ -16,6 +16,7 @@ from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
+from .guide import router as guide_router
 from .platform_proxy import router as platform_router
 from .data import DatasetError, MAX_WORKBOOK_BYTES, read_workbook, parse_workbook
 from .engine.mitigation import compare, mitigate
@@ -303,6 +304,7 @@ async def validate_import(request: Request, activate: bool = False,
     return ImportResult(activated=activate, dataset=dataset.summary())
 
 
+app.include_router(guide_router)
 app.include_router(platform_router)
 
 
