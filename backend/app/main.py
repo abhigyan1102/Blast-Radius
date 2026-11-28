@@ -117,8 +117,10 @@ app.add_middleware(CORSMiddleware, allow_origins=["http://127.0.0.1:5173", "http
                    allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 trusted_hosts = ["localhost", "127.0.0.1"]
 fly_app = getenv("FLY_APP_NAME")
+app.state.public_origin = None
 if CLOUD_MODE and fly_app:
     trusted_hosts.append(f"{fly_app}.fly.dev")
+    app.state.public_origin = f"https://{fly_app}.fly.dev"
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=trusted_hosts)
 
 

@@ -6,5 +6,8 @@
 !backend/app/**
 !data/
 !data/PS04_Before_It_Breaks.xlsx
+!frontend/
+!frontend/dist/
+!frontend/dist/**
 **/__pycache__
 **/*.pyc

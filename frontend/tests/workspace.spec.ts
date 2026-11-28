@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test'
 
-test('runs a practice simulation, inspects evidence, and recomputes a mitigation', async ({ page }) => {
+test('runs a practice simulation, inspects evidence, and recomputes a mitigation', async ({ page, baseURL }) => {
+  const appOrigin = new URL(baseURL!).origin
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   const remote: string[] = []
   await page.route('**/*', async route => {
     const url = new URL(route.request().url())
-    if (url.hostname === '127.0.0.1' || url.hostname === 'localhost') await route.continue()
+    if (url.origin === appOrigin) await route.continue()
     else { remote.push(url.origin); await route.abort() }
   })
   await page.goto('/#overview')

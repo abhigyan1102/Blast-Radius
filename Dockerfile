@@ -9,6 +9,7 @@ RUN python -m pip install --no-cache-dir "pip>=26.2" \
 
 COPY backend/app ./backend/app
 COPY data/PS04_Before_It_Breaks.xlsx ./data/PS04_Before_It_Breaks.xlsx
+COPY frontend/dist ./frontend/dist
 
 USER 10001:10001
 EXPOSE 8080

@@ -1,2 +1,11 @@
 [auth]
-allowed_redirect_urls = ["http://127.0.0.1:5173/#login", "http://127.0.0.1:5173/#reset", "http://localhost:5173/#login", "http://localhost:5173/#reset", "http://127.0.0.1:8000/#login", "http://127.0.0.1:8000/#reset"]
+allowed_redirect_urls = [
+  "http://127.0.0.1:5173/#login",
+  "http://127.0.0.1:5173/#reset",
+  "http://localhost:5173/#login",
+  "http://localhost:5173/#reset",
+  "http://127.0.0.1:8000/#login",
+  "http://127.0.0.1:8000/#reset",
+  "https://blastradius-api-f1c9b5c3-14a5-40e9-9d7e-8d90f20a044a.fly.dev/#login",
+  "https://blastradius-api-f1c9b5c3-14a5-40e9-9d7e-8d90f20a044a.fly.dev/#reset",
+]

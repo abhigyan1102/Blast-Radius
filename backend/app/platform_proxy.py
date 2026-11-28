@@ -27,8 +27,10 @@ async def platform_proxy(request: Request):
     if len(request.url.query) > 4096:
         raise HTTPException(413, "Query too large")
     origin = request.headers.get("origin")
+    # The public origin remains HTTPS after the edge terminates TLS.
+    expected_origin = request.app.state.public_origin or str(request.base_url).rstrip("/")
     # Mutations are first-party only. InsForge separately validates the JWT/CSRF.
-    if request.method != "GET" and origin and origin != str(request.base_url).rstrip("/"):
+    if request.method != "GET" and origin and origin != expected_origin:
         raise HTTPException(403, "Cross-origin request rejected")
     body = bytearray()
     async for chunk in request.stream():

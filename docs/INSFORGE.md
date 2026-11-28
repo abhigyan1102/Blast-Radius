@@ -1,6 +1,6 @@
-# InsForge backend
+# InsForge deployment
 
-The Blast Radius project hosts the FastAPI service on InsForge Custom Compute. The container uses the released participant workbook, which is included in the image. The API uses the same deterministic simulation engine as the offline demo.
+The Blast Radius project serves the React app and FastAPI API together on InsForge Custom Compute. FastAPI proxies browser auth and repository requests to the linked InsForge project, so refresh cookies stay on the app origin. The container includes the released participant workbook and uses the same simulation engine as the offline demo.
 
 ## Workspace setup
 
@@ -23,11 +23,16 @@ The current hosted origin is [blastradius-api](https://blastradius-api-f1c9b5c3-
 
 ## Operations
 
-Deploy the backend container through the linked project's CLI with Fly's official build helper available on PATH:
+Build the app and deploy through the linked project's CLI with Fly's official build helper available on PATH:
 
 ```sh
+npm ci --prefix frontend
+node scripts/configure-insforge.mjs
+npm run build --prefix frontend
 npx -y @insforge/cli@0.2.8 compute deploy . --name blastradius-api --port 8080 --region iad --scale-to-zero
 npx -y @insforge/cli@0.2.8 compute list
 ```
 
-The Docker build context allowlists Python runtime files and the participant workbook. The hosted service keeps one in-memory result cache. An idle shutdown or restart clears it. Workbook validation is available in the hosted demo. Changing the active workbook is available in local mode. The first request after idle shutdown may need to wait for the machine to start.
+The Docker build context includes the production frontend bundle, Python runtime files, and the participant workbook. `configure-insforge.mjs` writes the public browser SDK settings to an ignored environment file. The remote auth allowlist includes the hosted `#login` and `#reset` callbacks, recorded in `insforge.toml`.
+
+The hosted service keeps one in-memory result cache. An idle shutdown or restart clears it. Workbook validation is available in the hosted demo. Changing the active workbook is available in local mode. The first request after idle shutdown may need to wait for the machine to start.
