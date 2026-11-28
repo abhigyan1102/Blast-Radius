@@ -98,3 +98,8 @@
 - Applied the established emerald/obsidian palette to all homepage sections, buttons, illustrations and footer. Preserved content, layout, GSAP behavior and product workflows. Used gpt-taste/image-to-code guidance within the existing precise design system; no new image generation or redesign was needed.
 - Reviewed desktop and 320px screenshots. Lint, typecheck and build passed; 11 targeted browser tests passed, covering theme persistence across routes/reloads, keyboard activation, 320/390/768/1440px widths, sampled 4.5:1 text contrast, blocked preference storage, and mocked onboarding with hosted benchmark flows.
 - Local only; no push or deployment.
+
+### Snorlax navigation guide
+
+- Added an 88 px draggable Snorlax guide with pointer and keyboard positioning. It answers navigation questions locally and links to the site's existing screens.
+- Frontend production build (including TypeScript) and ESLint passed. OpenAI Codex assisted with implementation and validation.
