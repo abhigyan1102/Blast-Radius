@@ -196,3 +196,22 @@
 .feature-accordion [hidden] { display: none; }
 @media (max-width: 800px) { .inline-server { width: 75px; } }
 @media (max-width: 540px) { .feature-accordion { grid-template-columns: 1fr !important; } .feature-accordion article { min-height: auto; } .inline-server { width: 54px; } }
+
+/* Homepage theme uses the workspace palette without changing its layout. */
+.home-theme-toggle { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border: 1px solid #758078; border-radius: 7px; color: var(--charcoal); }
+.home-theme-toggle:hover { background: #e1f4e8; }
+.home-page[data-theme=dark] { color-scheme: dark; --paper: #151716; --charcoal: #f5f7f5; --lime: #b8f5cd; --rule: #2b322d; }
+.home-page[data-theme=dark] :is(p, .capability-track span, .workflow-note) { color: #b4bdb6; }
+.home-page[data-theme=dark] .product-symbol { background: #00c853; color: #111411; }
+.home-page[data-theme=dark] :is(.product-button.dark, .product-button.lime) { background: #00c853; color: #111411; }
+.home-page[data-theme=dark] :is(.product-button.dark, .product-button.lime):hover { background: #00e676; }
+.home-page[data-theme=dark] .product-button.outline { border-color: #758078; color: #b8f5cd; }
+.home-page[data-theme=dark] :is(.home-theme-toggle:hover, .product-button.outline:hover, .feature-accordion article.expanded, .workflow-step.lime-step) { background: #292e2a; }
+.home-page[data-theme=dark] :focus-visible { outline-color: #00e676; }
+.home-page[data-theme=dark] :is(.capability-strip, .workflow-step) { background: #101311; }
+.home-page[data-theme=dark] .workflow-step.lime-step { background: #292e2a; }
+.home-page[data-theme=dark] :is(.workflow-step, .url-illustration) { border-color: #758078; }
+.home-page[data-theme=dark] .network-art { color: #89928b; background-image: linear-gradient(#2b322d80 1px, transparent 1px), linear-gradient(90deg, #2b322d80 1px, transparent 1px); }
+.home-page[data-theme=dark] .workflow-step .network-art { background: none; }
+.home-page[data-theme=dark] .home-action { background: #1c201d; }
+@media (max-width: 540px) { .home-page .nav-actions { gap: 10px; } }

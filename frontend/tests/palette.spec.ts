@@ -49,3 +49,42 @@ test('dark palette keeps simulator controls, risk labels, charts and search read
   await page.reload()
   await expect(page.locator('.workspace-shell')).toHaveAttribute('data-theme', 'dark')
 })
+
+test('homepage theme is keyboard accessible, readable and shared with the workspace', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const toggle = page.getByRole('button', { name: 'Use dark theme' })
+  await toggle.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.home-page')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.getByRole('button', { name: 'Use light theme' })).toBeFocused()
+  for (const sample of await textContrast(page.locator('.home-page p, .home-page .product-button, .home-page .workflow-note, .home-page .capability-track span'))) {
+    expect(sample.ratio, sample.text).toBeGreaterThanOrEqual(4.5)
+  }
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect(page.getByRole('button', { name: 'Use light theme' })).toBeInViewport()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  }
+  await page.reload()
+  await expect(page.locator('.home-page')).toHaveAttribute('data-theme', 'dark')
+  await page.getByRole('link', { name: 'Explore the simulator', exact: true }).click()
+  await expect(page.locator('.workspace-shell')).toHaveAttribute('data-theme', 'dark')
+  await page.getByRole('button', { name: 'Use light theme' }).click()
+  await page.getByRole('link', { name: 'BlastRadius home' }).click()
+  await expect(page.locator('.home-page')).toHaveAttribute('data-theme', 'light')
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Use dark theme' })).toBeVisible()
+})
+
+test('homepage theme still toggles when preference storage is blocked', async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.getItem = () => { throw new Error('Storage blocked') }
+    Storage.prototype.setItem = () => { throw new Error('Storage blocked') }
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Use dark theme' }).click()
+  await expect(page.locator('.home-page')).toHaveAttribute('data-theme', 'dark')
+  await page.getByRole('button', { name: 'Use light theme' }).click()
+  await expect(page.locator('.home-page')).toHaveAttribute('data-theme', 'light')
+})

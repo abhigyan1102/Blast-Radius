@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
-import { ArrowRight, ArrowUpRight, GitBranch, Github, FileCode2, Network, LockKeyhole } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, GitBranch, Github, FileCode2, Network, LockKeyhole, Moon, Sun } from 'lucide-react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { Brand, NetworkArt, SiteFooter } from './Shared'
 import { useAuth } from '../auth'
+import { useTheme } from './useTheme'
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 const capabilities = ['Manifest dependencies', 'Repository inventory', 'Infrastructure signals', 'Evidence-led simulation']
 const features = [
@@ -16,6 +17,7 @@ export default function Home() {
   const root = useRef<HTMLDivElement>(null)
   const [expanded, setExpanded] = useState(0)
   const { user } = useAuth()
+  const [dark, setDark] = useTheme()
   useGSAP(() => {
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
@@ -33,8 +35,8 @@ export default function Home() {
     })
     return () => media.revert()
   }, { scope: root })
-  return <div ref={root} className="product-site">
-    <header className="product-nav"><Brand /><nav aria-label="Main navigation"><a href="#how-it-works">How it works</a><a href="#simulator">Explore demo <ArrowUpRight size={14} /></a></nav><div className="nav-actions"><a className="quiet-link" href={user ? '#dashboard' : '#login'}>{user ? 'Workspace' : 'Log in'}</a><a className="product-button lime" href={user ? '#dashboard' : '#signup'}>Get started <ArrowRight size={16} /></a></div></header>
+  return <div ref={root} className="product-site home-page" data-theme={dark ? 'dark' : 'light'}>
+    <header className="product-nav"><Brand /><nav aria-label="Main navigation"><a href="#how-it-works">How it works</a><a href="#simulator">Explore demo <ArrowUpRight size={14} /></a></nav><div className="nav-actions"><button type="button" className="home-theme-toggle" aria-label={dark ? 'Use light theme' : 'Use dark theme'} title={dark ? 'Use light theme' : 'Use dark theme'} onClick={() => setDark(!dark)}>{dark ? <Sun size={19} /> : <Moon size={19} />}</button><a className="quiet-link" href={user ? '#dashboard' : '#login'}>{user ? 'Workspace' : 'Log in'}</a><a className="product-button lime" href={user ? '#dashboard' : '#signup'}>Get started <ArrowRight size={16} /></a></div></header>
     <main className="w-full max-w-full overflow-x-hidden" id="main-content">
       <section className="home-hero">
         <h1 className="home-entrance max-w-6xl">See the impact.<br />Before you ship.</h1>

@@ -91,3 +91,10 @@
 - Used gpt-taste and image-to-code guidance within the user's color-only constraint. Reviewed actual Chrome screenshots of the homepage, light/dark dataset, simulator and mocked signed-in workspace, including mobile. The supplied palette took precedence over the earlier generated reference; no layout redesign.
 - Frontend lint, typecheck and build passed. All 19 existing Chrome regression tests passed against the local preview with hosted benchmark responses and mocked authentication. A new rendered-color regression passed after correcting Recharts' inline axis colors; sampled simulator controls, graph/risk labels, chart ticks and search text meet 4.5:1. This is targeted contrast coverage, not a full accessibility audit.
 - Local preview only. No GitHub push, deployment, backend configuration or credential changes. Awaiting the user's visual decision before publication.
+
+## Homepage theme control · 28 November 2026
+
+- Added a labeled sun/moon button beside the homepage login link. Extracted the existing saved-theme behavior into a shared hook so homepage and workspace use the same preference, including the existing fallback when browser storage is unavailable.
+- Applied the established emerald/obsidian palette to all homepage sections, buttons, illustrations and footer. Preserved content, layout, GSAP behavior and product workflows. Used gpt-taste/image-to-code guidance within the existing precise design system; no new image generation or redesign was needed.
+- Reviewed desktop and 320px screenshots. Lint, typecheck and build passed; 11 targeted browser tests passed, covering theme persistence across routes/reloads, keyboard activation, 320/390/768/1440px widths, sampled 4.5:1 text contrast, blocked preference storage, and mocked onboarding with hosted benchmark flows.
+- Local only; no push or deployment.
