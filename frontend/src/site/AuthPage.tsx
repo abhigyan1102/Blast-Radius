@@ -1,15 +1,19 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Github, LoaderCircle } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Github, LoaderCircle, Moon, Sun } from 'lucide-react'
 import { authConfigured, clearOAuthReturn, insforge, oauthReturn } from '../insforge'
 import { useAuth } from '../auth'
 import { Brand, NetworkArt } from './Shared'
+import { useTheme } from './useTheme'
+import { loadAuthConfig, peekAuthConfig } from '../authConfig'
 
 type Mode = 'login' | 'signup' | 'reset'
-type Config = NonNullable<Awaited<ReturnType<typeof insforge.auth.getPublicAuthConfig>>['data']>
 const providers = [{ id: 'github', label: 'GitHub' }, { id: 'google', label: 'Google' }] as const
 export default function AuthPage({ mode }: { mode: Mode }) {
   const { user, loading, refresh } = useAuth()
-  const [config, setConfig] = useState<Config>()
+  const [dark, setDark] = useTheme()
+  const [config, setConfig] = useState(peekAuthConfig)
+  const [configError, setConfigError] = useState('')
+  const [configAttempt, setConfigAttempt] = useState(0)
   const [email, setEmail] = useState('')
   const [name, setName] = useState('')
   const [password, setPassword] = useState('')
@@ -26,10 +30,20 @@ export default function AuthPage({ mode }: { mode: Mode }) {
   const query = new URLSearchParams(location.search)
   const resetToken = mode === 'reset' && query.get('insforge_status') === 'ready' ? query.get('token') : null
   useEffect(() => {
-    void insforge.auth.getPublicAuthConfig().then(({ data, error }) => { if (data) setConfig(data); else setError(error?.message || 'Cannot load authentication settings.') })
-    const timer = setInterval(() => setClock(Date.now()), 1000)
+    if (!authConfigured) return
+    let active = true
+    void loadAuthConfig().then(data => { if (active) setConfig(data) }).catch(() => { if (active) setConfigError('Could not load sign-in options. Please retry.') })
+    return () => { active = false }
+  }, [configAttempt])
+  useEffect(() => {
+    if (resendAt <= Date.now()) return
+    const timer = setInterval(() => {
+      const now = Date.now()
+      setClock(now)
+      if (now >= resendAt) clearInterval(timer)
+    }, 1000)
     return () => clearInterval(timer)
-  }, [])
+  }, [resendAt])
   useEffect(() => { if (!loading && user && mode !== 'reset') location.hash = 'dashboard' }, [user, loading, mode])
   useEffect(() => { if (returning && !loading) clearOAuthReturn() }, [returning, loading])
   useEffect(() => {
@@ -70,12 +84,12 @@ export default function AuthPage({ mode }: { mode: Mode }) {
           history.replaceState(null, '', `${location.pathname}#reset`); setPassword(''); setStep('done'); return
         }
         const { error } = await insforge.auth.sendResetPasswordEmail({ email, redirectTo: `${location.origin}/#reset` }); if (error) throw error
-        setStep(config?.resetPasswordMethod === 'link' ? 'link' : 'reset'); setResendAt(Date.now() + 60000); setNote('If this email has an account, a reset message has been sent.'); return
+        setStep(config?.resetPasswordMethod === 'link' ? 'link' : 'reset'); setClock(Date.now()); setResendAt(Date.now() + 60000); setNote('If this email has an account, a reset message has been sent.'); return
       }
       if (mode === 'signup') {
         const { data, error } = await insforge.auth.signUp({ email, password, name, redirectTo: `${location.origin}/#login` }); if (error) throw error
         setPassword('')
-        if (data?.requireEmailVerification) { setStep(verificationMethod === 'link' ? 'link' : 'verify'); setResendAt(Date.now() + 60000); return }
+        if (data?.requireEmailVerification) { setStep(verificationMethod === 'link' ? 'link' : 'verify'); setClock(Date.now()); setResendAt(Date.now() + 60000); return }
       } else {
         const { error } = await insforge.auth.signInWithPassword({ email, password })
         if (error) {
@@ -92,13 +106,13 @@ export default function AuthPage({ mode }: { mode: Mode }) {
     try {
       const { error } = mode === 'reset' ? await insforge.auth.sendResetPasswordEmail({ email, redirectTo: `${location.origin}/#reset` }) : await insforge.auth.resendVerificationEmail({ email, redirectTo: `${location.origin}/#login` })
       if (error) throw error
-      setNote('A new message has been requested. Check your inbox and spam folder.'); setResendAt(Date.now() + 60000)
+      setNote('A new message has been requested. Check your inbox and spam folder.'); setClock(Date.now()); setResendAt(Date.now() + 60000)
     } catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not resend. Please retry.') }
     finally { setBusy(false) }
   }
   const wait = Math.max(0, Math.ceil((resendAt - clock) / 1000))
   const needsPassword = (step === 'form' && mode !== 'reset') || step === 'reset' || Boolean(resetToken)
-  return <div className="product-site auth-page"><header className="product-nav"><Brand /><a className="quiet-link" href="#home"><ArrowLeft size={16} /> Back to home</a></header>
+  return <div className="product-site auth-page" data-theme={dark ? 'dark' : 'light'}><header className="product-nav"><Brand /><div className="nav-actions"><button type="button" className="home-theme-toggle" aria-label={dark ? 'Use light theme' : 'Use dark theme'} onClick={() => setDark(!dark)}>{dark ? <Sun size={19} /> : <Moon size={19} />}</button><a className="quiet-link" href="#home"><ArrowLeft size={16} /> Back to home</a></div></header>
     <main className="auth-layout route-enter"><aside className="auth-art"><h1>Good decisions<br />start with context.</h1><NetworkArt compact /><p>Understand the code you have.<br />Explore the changes ahead.</p></aside>
       <section className="auth-form-area"><div className="auth-form-inner"><h2>{heading}</h2><p className="auth-description">{description}</p>
         {!authConfigured && <p className="product-error" role="alert">Authentication is not configured. Add the InsForge URL and public SDK key to the local environment.</p>}
@@ -107,6 +121,8 @@ export default function AuthPage({ mode }: { mode: Mode }) {
         {error && <p className="product-error" role="alert">{error}</p>}{note && <p className="product-notice" role="status">{note}</p>}
         {returning && loading && <p className="product-notice" role="status">Finishing sign-in…</p>}
         {returning && !loading && !user && <p className="product-error" role="alert">Sign-in was cancelled or could not finish. Try again or use email.</p>}
+        {configError && <p className="product-error" role="alert">{configError}<button type="button" onClick={() => { setConfigError(''); setConfigAttempt(attempt => attempt + 1) }}>Retry sign-in options</button></p>}
+        {authConfigured && !config && !configError && step === 'form' && mode !== 'reset' && <div className="oauth-loading" role="status" aria-label="Loading sign-in options"><div className="oauth-actions" aria-hidden="true"><span /><span /></div><p className="oauth-divider">Loading sign-in options…</p></div>}
         {availableProviders.length > 0 && <><div className="oauth-actions" aria-label="Social sign-in">{availableProviders.map(provider => <button className="product-button outline" type="button" key={provider.id} disabled={signingIn} onClick={() => void continueWith(provider)}>
           {oauthBusy === provider.id ? <LoaderCircle className="spin" size={18} /> : provider.id === 'github' ? <Github size={18} /> : <img src="/google-g.png" alt="" width={18} height={18} />}
           Continue with {provider.label}
