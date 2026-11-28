@@ -1,171 +1,205 @@
 <h1 align="center">BlastRadius</h1>
 
-**See what a change could affect before you ship it.**
+<p align="center"><strong>See what a change could affect before you ship it.</strong></p>
 
-BlastRadius simulates infrastructure changes across a dependency graph. It shows which downstream components are exposed, traces the paths that carry risk, and lets engineers test mitigations before rollout. Built for **INNOVEDAM 2026 PS-04 · Before It Breaks**.
+<p align="center">
+  <a href="https://blastradius-api-f1c9b5c3-14a5-40e9-9d7e-8d90f20a044a.fly.dev">Live app</a>
+  · <a href="https://blastradius-api-f1c9b5c3-14a5-40e9-9d7e-8d90f20a044a.fly.dev/#simulator">Simulator</a>
+  · <a href="https://blastradius-api-f1c9b5c3-14a5-40e9-9d7e-8d90f20a044a.fly.dev/api/docs">API docs</a>
+  · <a href="#run-locally">Run locally</a>
+</p>
 
-[Live app](https://blastradius-api-f1c9b5c3-14a5-40e9-9d7e-8d90f20a044a.fly.dev) · [Open simulator](https://blastradius-api-f1c9b5c3-14a5-40e9-9d7e-8d90f20a044a.fly.dev/#simulator) · [API explorer](https://blastradius-api-f1c9b5c3-14a5-40e9-9d7e-8d90f20a044a.fly.dev/api/docs) · [Run locally](#run-locally)
+BlastRadius is an infrastructure impact-analysis workspace for **INNOVEDAM 2026 PS-04: Before It Breaks**. Simulate a change, inspect downstream exposure, and compare mitigation assumptions.
 
-## Try the benchmark
+> Results model the supplied topology and evidence; they do not guarantee production safety.
 
-The public simulator runs on the fictional participant workbook, with **60 components**, **107 dependencies**, **600 telemetry observations**, and **36 practice changes**.
+## See the graph
 
-1. In **Simulator**, select `CH013` and run the identity queue outage. The result shows **22 downstream exposures**, split into 1 High, 15 Degraded, and 6 Uncertain. The changed component appears separately.
-2. Select an affected component to trace its strongest-risk path. Open **Impact report** to review the evidence and owner actions, or export CSV or JSON from the simulator.
-3. Open **Test mitigation**, choose `L008` as the edge to isolate, add the action, and run the comparison.
-
-| CH013 result | Baseline | With `L008` isolation assumed |
-| --- | ---: | ---: |
-| Downstream components exposed | 22 | 3 |
-| Downstream Tier 0 components exposed | 6 | 0 |
-
-**Workspace** is the signed-in view for public and private GitHub repository inspections. Saved reports cover dependency manifests and infrastructure files. The simulator uses the participant workbook as its topology source.
-
-## Architecture
-
-The React workspace and FastAPI API share one origin on InsForge Custom Compute. FastAPI serves the benchmark directly and forwards the workspace's auth and repository requests to InsForge.
-
-```mermaid
-flowchart TB
-    UI["React workspace · Browser"]
-    subgraph Compute["InsForge Custom Compute"]
-        API["FastAPI"]
-        Engine["Deterministic simulator"]
-        Snapshot["Validated XLSX snapshot"]
-        Cache["In-memory result cache"]
-        API --> Engine
-        Snapshot --> Engine
-        Engine --> Cache
-    end
-    UI --> API
-    API --> Platform["InsForge · Email auth and saved reports"]
-    API --> Inspector["InsForge · Repository inspector"]
-    Inspector --> GitHub["GitHub API"]
-```
-
-### How a simulation runs
+Real workbook neighborhood centered on **S006 (`identity-queue`)**. Arrows show **provider → consumer**; select a node in the app to inspect its details and evidence.
 
 ```mermaid
 flowchart LR
-    Input["Change<br/>request"] --> Gate["First-hop<br/>contract filter"]
-    Gate --> Score["Path risk"]
-    Gate --> Reach["Reachability"]
-    Score --> Explain["Paths and<br/>evidence"]
-    Reach --> Explain
-    Explain --> Result["Impact<br/>result"]
+    subgraph Graph["Dependency neighborhood · provider → consumer"]
+        direction TB
+        S006["S006 · identity-queue<br/>SELECTED · Queue"]
+        S001["S001 · identity-gateway"]
+        S007["S007 · identity-adapter"]
+        S008["S008 · identity-scheduler"]
+        S009["S009 · identity-reporting"]
+        S011["S011"]
+        S017["S017"]
+
+        S006 -->|"L002 · Data · Soft · Observed"| S001
+        S006 -->|"L008 · Event · Soft · Confirmed"| S007
+        S006 -->|"L011 · Data · Hard · Inferred"| S008
+        S006 -->|"L013 · Data · Hard · Confirmed"| S009
+        S007 -->|"L015 · API · Hard · Confirmed"| S009
+        S007 -->|"L018 · API · Hard · Observed"| S011
+        S007 -->|"L029 · API · Hard · Observed"| S017
+    end
+
+    subgraph Details["Selected component"]
+        direction TB
+        Name["identity-queue"]
+        Domain["Domain: Identity"]
+        Type["Type: Queue"]
+        Criticality["Criticality: Tier 2"]
+        Owner["Owner: Team A"]
+        Connections["Providers: 0<br/>Consumers: 4"]
+    end
 ```
 
-The engine follows workbook Rules R1–R6. A component's score comes from the strongest available path, ranked by its weakest edge. A separate traversal computes minimum hops and reachability. Unavailable considers every first-hop contract. API, schema, event, and auth incompatibility consider only their corresponding first-hop contracts. Mitigation edits use request-local topology variants.
+### CH013 benchmark example
 
-## Data and API schemas
+Run practice change **CH013** against `S006`. Then isolate `L008` in the Mitigation Lab to compare the baseline with a request-local variant.
 
-### Participant workbook
+| Metric | Baseline | `L008` isolated |
+| --- | ---: | ---: |
+| Downstream exposure | 22 | 3 |
+| Baseline risk breakdown | 1 High · 15 Degraded · 6 Uncertain | Recomputed |
+| Downstream Tier 0 exposure | 6 | 0 |
 
-Components represent infrastructure elements. Each dependency names a provider and a consumer, and simulated exposure travels from provider to consumer. Telemetry independently records historical observations by component pair. The diagram lists the core fields and relationships tracked during validation.
+`L008` isolation is an assumption. The changed root is excluded from downstream totals.
+
+## How a simulation works
 
 ```mermaid
-erDiagram
-    COMPONENT ||--o{ DEPENDENCY : "provider or consumer"
-    COMPONENT ||--o{ TELEMETRY : "provider or consumer"
-    COMPONENT ||--o{ PRACTICE_CHANGE : "is targeted by"
-
-    COMPONENT {
-        string component_id PK
-        string name
-        string domain
-        string criticality
-        string owner
-    }
-    DEPENDENCY {
-        string edge_id PK
-        string provider_id FK
-        string consumer_id FK
-        string contract_type
-        string strength
-        string evidence
-    }
-    TELEMETRY {
-        string observation_id PK
-        string provider_id FK
-        string consumer_id FK
-        datetime timestamp
-        int calls
-        string status
-        float latency_ms
-    }
-    PRACTICE_CHANGE {
-        string change_id PK
-        string component_id FK
-        string change_type
-        string urgency
-    }
+flowchart LR
+    Input["Practice case<br/>or custom change"] --> Validate["Validate component<br/>and change type"]
+    Validate --> Gate["Filter eligible<br/>first-hop contracts"]
+    Gate --> Traverse["Traverse provider<br/>to consumer"]
+    Traverse --> Risk["Find strongest path<br/>by weakest edge"]
+    Traverse --> Hops["Compute reachability<br/>and minimum hops"]
+    Risk --> Explain["Attach evidence<br/>and owner actions"]
+    Hops --> Explain
+    Explain --> Result["Impact report<br/>and exports"]
+    Result --> Decision{"Test mitigation?"}
+    Decision -->|Yes| Sandbox["Copy topology<br/>for this request"]
+    Sandbox --> Recompute["Rerun and compare<br/>baseline vs variant"]
+    Decision -->|No| Done["Review or evaluate"]
 ```
 
-### Simulation API
+### Contract gate and risk
 
-`POST /api/simulations` accepts a `Scenario`. Only `component_id` and `change_type` are required. `urgency` defaults to `Planned`, and `description` defaults to an empty string.
-
-```bash
-curl -fsS 'https://blastradius-api-f1c9b5c3-14a5-40e9-9d7e-8d90f20a044a.fly.dev/api/simulations' \
-  -H 'Content-Type: application/json' \
-  -d '{"component_id":"S006","change_type":"Unavailable","urgency":"Planned"}'
+```mermaid
+flowchart TD
+    Change{"Change type"} -->|Unavailable| All["All first-hop contracts"]
+    Change -->|API incompatible| API["API"]
+    Change -->|Schema incompatible| Data["Data"]
+    Change -->|Event incompatible| Event["Event"]
+    Change -->|Auth incompatible| Auth["Auth"]
+    All --> First["Eligible first hop"]
+    API --> First
+    Data --> First
+    Event --> First
+    Auth --> First
+    First --> Later["Later hops: any contract"]
+    Later --> Edge["Classify edge"]
+    Edge --> Hard{"Hard + Confirmed<br/>or Observed?"}
+    Hard -->|Yes| High["High"]
+    Hard -->|No| Soft{"Soft + Confirmed<br/>or Observed?"}
+    Soft -->|Yes| Degraded["Degraded"]
+    Soft -->|No| Uncertain["Uncertain"]
+    High --> Score["Path = weakest edge<br/>Component = strongest path"]
+    Degraded --> Score
+    Uncertain --> Score
+    Root["Root = High"] --> Score
 ```
 
-| Schema | Key fields |
-| --- | --- |
-| `Scenario` | `component_id`, `change_type`, `urgency`, `description` |
-| `SimulationResult` | `simulation_id`, `dataset_version`, `root_component`, `summary`, `affected_components`, `action_plan` |
-| `AffectedComponent` | `component_id`, `risk`, `is_root`, `minimum_hop_distance`, `strongest_path_edge_ids`, `evidence_summary` |
-| `MitigationRequest` | `scenario` and `edits`, such as `{"kind":"isolate","edge_id":"L008"}` |
-| `ComparisonResult` | `original`, `variant`, `changes`, `changed_edges`, `assumptions` |
+Unknown strength, Inferred evidence, and unsupported classifications are **Uncertain**. Risk order is `High > Degraded > Uncertain > Unexposed`. Minimum hops are computed separately; paths cannot re-enter the root.
 
-The generated [OpenAPI 3.1 schema](https://blastradius-api-f1c9b5c3-14a5-40e9-9d7e-8d90f20a044a.fly.dev/api/openapi.json) includes the full models. See the [REST API guide](docs/API.md) for batch evaluation, workbook validation, and exports.
+## Mitigation sandbox
 
-### Saved repository inspections
+```mermaid
+flowchart LR
+    Base["Immutable baseline graph"] --> Copy["Request-local copy"]
+    Copy --> Edit{"Selected edit"}
+    Edit --> Isolate["Isolate edge"]
+    Edit --> Soften["Model Hard → Soft"]
+    Edit --> Evidence["Change evidence assumption"]
+    Edit --> Fallback["Add proposed dependency"]
+    Edit --> Compatible["Assume backward compatibility"]
+    Isolate --> Variant["Build variant graph"]
+    Soften --> Variant
+    Evidence --> Variant
+    Fallback --> Variant
+    Compatible --> Variant
+    Variant --> Simulate["Rerun simulator"]
+    Base --> Compare["Compare risk and edges"]
+    Simulate --> Compare
+```
 
-InsForge persists one report per `(user_id, full_name)` in `public.repository_inspections`. The `user_id` references `auth.users.id`, and row-level security limits access to the report owner. Rows store repository metadata, the inspected commit SHA, a JSONB report, and the inspection timestamp. For a private repository, supply a token scoped to that repository with read access to its contents. The report schema has no token field. [SQL migration](migrations/20261128060925_repository-workspaces.sql) · [Workspace auth and token handling](docs/WORKSPACE_AUTH.md)
+Edits: `isolate`, `soften`, `evidence`, `add`, and `compatible`. They affect only the sandbox; backward compatibility cannot mitigate `Unavailable`.
+
+## Features and data
+
+```mermaid
+flowchart LR
+    Infrastructure["Infrastructure<br/>search + cycles"] --> Simulator["Simulator<br/>practice or custom change"]
+    Dataset["Dataset<br/>inspect + validate"] --> Simulator
+    Simulator --> Report["Impact report<br/>paths + evidence + export"]
+    Simulator --> Mitigation["Mitigation Lab<br/>sandbox comparison"]
+    Evidence["Evidence Explorer<br/>historical telemetry"] --> Report
+    Evaluation["Evaluation<br/>practice + custom cases"] --> Report
+    Repository["Repository workspace<br/>GitHub + InsForge"] --> Saved["Saved inspection reports"]
+```
+
+```mermaid
+xychart-beta
+    title "Participant workbook"
+    x-axis ["Components", "Dependencies", "Telemetry", "Practice cases"]
+    y-axis "Records" 0 --> 600
+    bar [60, 107, 600, 36]
+```
+
+The fictional workbook has no official answer key. The local benchmark works offline after setup; the hosted app uses a fixed workbook.
 
 ## Run locally
 
-Install **Python 3.12**, **Node.js 22.12 or later**, and **Make**. On macOS, Homebrew provides `python@3.12` and `node@22`. If you install `node@22` through Homebrew, add `$(brew --prefix node@22)/bin` to your `PATH`.
+**Requirements:** Python 3.12, Node.js 22.12+, npm, and Make.
 
 ```bash
-git clone https://github.com/abhigyan1102/Blast-Radius.git
+git clone https://github.com/eshanthh/Blast-Radius.git
 cd Blast-Radius
 make setup
 make dev
 ```
 
-Open [localhost:5173](http://127.0.0.1:5173). FastAPI listens on port 8000 and serves the local [OpenAPI JSON](http://127.0.0.1:8000/api/openapi.json). The benchmark runs offline after dependency installation. To serve the built UI and API from port 8000, stop the development servers and run `make build` followed by `make api`.
+Open the UI at [127.0.0.1:5173](http://127.0.0.1:5173). The API runs at [127.0.0.1:8000](http://127.0.0.1:8000); health is available at `/api/health`, interactive docs at `/api/docs`.
 
-The signed-in repository workspace requires a linked InsForge project. See the [deployment and local configuration guide](docs/INSFORGE.md).
-
-| Command | What it checks or produces |
+| Command | Purpose |
 | --- | --- |
-| `make test` | Python tests, ESLint, and TypeScript checks |
-| `make build` | Type-checked production frontend bundle |
-| `make evaluate` | Released practice inputs, determinism checks, and measured timings |
-| `make smoke` | Playwright browser tests. Run the app first. Chrome is the default. |
+| `make setup` · `make dev` | Install dependencies · start app |
+| `make test` · `make build` | Run tests/checks · build frontend |
+| `make evaluate` | Run the benchmark; no browser required |
+| `make smoke` | Playwright tests; requires Google Chrome by default |
 
-For the built app, run `BLASTRADIUS_BASE_URL=http://127.0.0.1:8000 make smoke`. Set `BLASTRADIUS_BROWSER` to use an installed Chromium channel other than Chrome.
+Start the app before `make smoke`. Set `BLASTRADIUS_BROWSER` to use another installed Chromium channel. To serve the built app and API from port 8000, run `make build`, then `make api`.
+
+## API example
+
+`POST /api/simulations` accepts `component_id` and `change_type`. `urgency` defaults to `Planned`; `description` is optional.
+
+```bash
+curl -fsS http://127.0.0.1:8000/api/simulations \
+  -H 'Content-Type: application/json' \
+  -d '{"component_id":"S006","change_type":"Unavailable","urgency":"Planned"}'
+```
+
+Useful routes: `GET /api/health`, `GET /api/workspace`, `GET /api/components`, `GET /api/topology`, `GET /api/telemetry`, `POST /api/simulations/mitigate`, `POST /api/simulations/batch`. See [OpenAPI](https://blastradius-api-f1c9b5c3-14a5-40e9-9d7e-8d90f20a044a.fly.dev/api/openapi.json) for all routes and schemas.
 
 ## Validation and limits
 
-- All 36 released practice cases completed and produced identical results on repeat runs when timing was excluded. An independent exhaustive solver checks seeded small graphs. The workbook provides no labeled outcomes for an accuracy estimate. [Evaluation report](docs/EVALUATION.md)
-- The results show modeled exposure from declared dependencies. Historical telemetry helps reviewers assess evidence. The viability of a mitigation still needs engineering verification. [Assumptions](docs/ASSUMPTIONS.md)
-- Hosted workbook uploads can be validated against the benchmark schema. Local deployments can activate alternate workbooks. Simulation export links use a bounded backend cache and can expire. [Dataset analysis](docs/DATASET_ANALYSIS.md)
+- Engine tests compare seeded small graphs with an independent solver; all 36 practice cases were deterministic on repeat runs.
+- No answer key is provided, so practice runs do not measure accuracy. Telemetry is historical context, not proof of causality.
+- Limits: JSON 128 KiB, XLSX 2 MiB, batch 100 scenarios. Recent results are cached in memory and may expire.
 
-## Project references
+## More information
 
-| Topic | Guide |
-| --- | --- |
-| Engineering | [Architecture](docs/ARCHITECTURE.md) · [Algorithm and scoring](docs/ALGORITHM.md) |
-| Operations | [InsForge deployment](docs/INSFORGE.md) · [Workspace auth](docs/WORKSPACE_AUTH.md) |
-| Product | [Frontend coverage](docs/FRONTEND_FEATURE_MATRIX.md) · [Interaction notes](docs/design/WORKSPACE_ADDITIONS.md) |
-| Hackathon | [Eight-minute jury demo](docs/DEMO_SCRIPT.md) · [Milestone log](PROGRESS.md) |
+See the [architecture](docs/ARCHITECTURE.md), [algorithm](docs/ALGORITHM.md), [API](docs/API.md), [evaluation](docs/EVALUATION.md), [assumptions](docs/ASSUMPTIONS.md), [InsForge setup](docs/INSFORGE.md), [workspace auth](docs/WORKSPACE_AUTH.md), and [demo script](docs/DEMO_SCRIPT.md).
 
-## Credits and disclosure
+## Credits
 
-Abhigyan Singh supplied the product and hackathon brief and directed the build and frontend workflow. OpenAI Codex assisted with the implementation, testing, and documentation. ImageGen produced interface references and the server illustration. The `gpt-taste` and `image-to-code` skills informed the frontend.
+**Project contributors:** Abhigyan Singh, Eshanth Arjun, Bhanu Agarwal, Kunal, and Sainiki.
 
-The INNOVEDAM participant workbook and its Rules sheet define the benchmark. The application does not send repository or benchmark data to an LLM.
+OpenAI Codex assisted with implementation and documentation; ImageGen produced interface references. The participant workbook and Rules sheet define the benchmark. Benchmark and repository data are not sent to an LLM.
