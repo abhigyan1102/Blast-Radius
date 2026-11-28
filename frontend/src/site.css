@@ -1,4 +1,4 @@
-.product-site { --paper: #f6f7f2; --charcoal: #18221b; --lime: #d4ef81; --rule: #d5d8cf; color: var(--charcoal); background: var(--paper); min-height: 100dvh; font-weight: 450; }
+.product-site { --paper: #f5f8f6; --charcoal: #111411; --lime: #b8f5cd; --rule: #d5dfd8; color: var(--charcoal); background: var(--paper); min-height: 100dvh; font-weight: 450; }
 .product-site a { text-decoration: none; }
 .product-site button, .product-site input { font: inherit; }
 .product-site button { cursor: pointer; }
@@ -11,12 +11,12 @@
 .product-nav nav a, .quiet-link { display: inline-flex; align-items: center; gap: 8px; font-weight: 550; }
 .product-nav nav a:hover, .quiet-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 .product-button { display: inline-flex; align-items: center; justify-content: center; gap: 13px; min-height: 48px; padding: 13px 23px; border: 1px solid transparent; border-radius: 7px; font-size: 14px; font-weight: 630; line-height: 1.4; transition: background .2s, transform .2s; }
-.product-button.dark { background: var(--charcoal, #18221b); color: #fff; }
+.product-button.dark { background: var(--charcoal, #111411); color: #fff; }
 .product-button.dark:hover:not(:disabled) { background: #354532; transform: translateY(-1px); }
 .product-button.outline { background: transparent; border-color: #9ba393; color: var(--charcoal); }
 .product-button.outline:hover { background: #e8ebdf; }
-.product-button.lime { background: var(--lime); color: #18221b; }
-.product-button.lime:hover { background: #c7e967; }
+.product-button.lime { background: var(--lime); color: #111411; }
+.product-button.lime:hover { background: #00e676; }
 .product-button.full { width: 100%; }
 .home-hero { padding: clamp(56px, 7vw, 110px) 24px 0; text-align: center; overflow: hidden; }
 .home-hero h1 { width: 100%; max-width: 72rem; margin: auto; font-size: clamp(48px, 7.2vw, 104px); line-height: 1.04; letter-spacing: -.068em; font-weight: 680; }
@@ -28,7 +28,7 @@
 .network-art svg { width: 100%; height: 100%; display: block; }
 .hero-network { max-width: 1200px; margin: 55px auto 0; mask-image: linear-gradient(transparent, #000 18%, #000 70%, transparent); }
 .hero-network .network-art { height: clamp(180px, 23vw, 300px); }
-.capability-strip { overflow: hidden; padding: 22px 0; border-block: 1px solid var(--rule); background: #eef0e8; }
+.capability-strip { overflow: hidden; padding: 22px 0; border-block: 1px solid var(--rule); background: #edf3ef; }
 .capability-track { display: flex; width: max-content; animation: capability-drift 45s linear infinite; }
 .capability-track > div { display: flex; gap: 70px; padding-right: 70px; }
 .capability-track span { display: flex; align-items: center; gap: 12px; white-space: nowrap; font-size: 14px; color: #606955; }
@@ -38,7 +38,7 @@
 .feature-accordion { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--rule); transition: grid-template-columns .45s ease; }
 .feature-accordion article { padding: 32px 26px; transition: background .3s; }
 .feature-accordion article + article { border-left: 1px solid var(--rule); }
-.feature-accordion article.expanded { background: #e9efda; }
+.feature-accordion article.expanded { background: #e1f4e8; }
 .feature-accordion article button { display: flex; text-align: left; flex-wrap: wrap; gap: 20px; width: 100%; }
 .feature-accordion .feature-title { font-size: 25px; letter-spacing: -.04em; width: 100%; margin: 15px 0; }
 .feature-accordion button > svg:last-child { margin-left: auto; order: -1; }
@@ -54,7 +54,7 @@
 .workflow-step h3 { font-size: 36px; margin-top: 25px; letter-spacing: -.05em; }
 .workflow-step p { margin: 18px 0 28px; max-width: 47ch; font-size: 17px; }
 .workflow-step .network-art { height: 160px; margin: 15px 0 -10px; background: none; }
-.workflow-step.lime-step { background: #e8f1d1; min-height: 350px; }
+.workflow-step.lime-step { background: #e1f4e8; min-height: 350px; }
 .workflow-note { display: block; color: #60694e; font-size: 13px; margin-top: 34px; max-width: 45ch; }
 .url-illustration { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #aeb89d; padding-block: 15px; font-size: 13px; }
 .url-illustration span { overflow-wrap: anywhere; }
@@ -85,7 +85,7 @@
 .password-control button { position: absolute; right: 6px; top: 5px; width: 39px; height: 39px; display: grid; place-items: center; color: #69735f; }
 .forgot-link { align-self: flex-end; font-size: 13px; text-decoration: underline !important; text-underline-offset: 4px; margin-top: -8px; }
 .auth-switch { font-size: 14px; text-align: center; margin-top: 30px; }
-.auth-switch a { color: #18221b; text-decoration: underline; text-underline-offset: 4px; }
+.auth-switch a { color: #111411; text-decoration: underline; text-underline-offset: 4px; }
 .auth-resend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 15px; font-size: 13px; margin-top: 25px; }
 .product-error, .product-notice { padding: 13px 15px; border-left: 3px solid #a74435; background: #fff0ed; color: #813327 !important; font-size: 14px; margin: 16px 0; line-height: 1.5; overflow-wrap: anywhere; }
 .product-error button { display: block; text-decoration: underline; margin-top: 8px; }
@@ -104,7 +104,7 @@
 .workspace-sidebar nav a:hover { background: #e6ebda; }
 .workspace-sidebar nav a > svg:last-child:not(:first-child) { margin-left: auto; }
 .workspace-account { margin-top: auto; display: flex; align-items: center; gap: 9px; padding-top: 20px; border-top: 1px solid var(--rule); }
-.account-initial { width: 33px; height: 33px; display: grid; place-items: center; background: #18221b; color: #fff; border-radius: 50%; flex-shrink: 0; font-size: 13px; }
+.account-initial { width: 33px; height: 33px; display: grid; place-items: center; background: #111411; color: #fff; border-radius: 50%; flex-shrink: 0; font-size: 13px; }
 .workspace-account > div { flex: 1; min-width: 0; display: grid; gap: 3px; font-size: 12px; }
 .workspace-account small { overflow: hidden; text-overflow: ellipsis; color: #76806e; font-size: 10px; }
 .workspace-account button { padding: 7px; }

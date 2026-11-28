@@ -83,3 +83,11 @@
 ## GitHub README refresh · 28 November 2026
 
 - Reorganized the README around the live demo, local setup, and engineering references. Added Mermaid deployment, simulation, and workbook diagrams, plus API and repository storage schemas. Rendered all three diagrams in Chrome and verified the documented CH013 baseline and L008 mitigation against the live API.
+
+## Color-only palette preview · 28 November 2026
+
+- Applied the user's supplied emerald/obsidian palette to the existing workspace theme, with porcelain/mint accents in the light homepage and workspace. Preserved layout, typography, navigation, authentication, simulator behavior and dataset. Source edits are limited to CSS colors and SVG color bindings.
+- Fixed dark-mode contrast in controls, graph nodes and risk badges, chart labels/tooltips, notices, repository forms, search dialog and focus indicators. Used lighter control outlines than decorative dividers so input boundaries remain visible. Kept root, high, degraded and uncertain risk meanings distinct.
+- Used gpt-taste and image-to-code guidance within the user's color-only constraint. Reviewed actual Chrome screenshots of the homepage, light/dark dataset, simulator and mocked signed-in workspace, including mobile. The supplied palette took precedence over the earlier generated reference; no layout redesign.
+- Frontend lint, typecheck and build passed. All 19 existing Chrome regression tests passed against the local preview with hosted benchmark responses and mocked authentication. A new rendered-color regression passed after correcting Recharts' inline axis colors; sampled simulator controls, graph/risk labels, chart ticks and search text meet 4.5:1. This is targeted contrast coverage, not a full accessibility audit.
+- Local preview only. No GitHub push, deployment, backend configuration or credential changes. Awaiting the user's visual decision before publication.
